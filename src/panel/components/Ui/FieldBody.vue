@@ -1,14 +1,10 @@
 <script setup lang="ts">
-import type { PropType } from "vue";
-import type { ContentVersion, Report, ReportLabels } from "../../types";
-import {
-  help as helpProp,
-  id as idProp,
-  name as nameProp,
-} from "kirbyuse/props";
-import ReportMeta from "./ReportMeta.vue";
-import ReportRatings from "./ReportRatings.vue";
-import ResultList from "./ResultList.vue";
+import type { PropType } from 'vue'
+import type { ContentVersion, Report, ReportLabels } from '../../types'
+import { help as helpProp, id as idProp, name as nameProp } from 'kirbyuse/props'
+import ReportMeta from './ReportMeta.vue'
+import ReportRatings from './ReportRatings.vue'
+import ResultList from './ResultList.vue'
 
 defineProps({
   ...helpProp,
@@ -23,8 +19,8 @@ defineProps({
     required: true,
   },
   isAnalyzing: Boolean,
-  results: Object as PropType<Report["results"]>,
-  ratings: Object as PropType<Report["ratings"]>,
+  results: Object as PropType<Report['results']>,
+  ratings: Object as PropType<Report['ratings']>,
   version: String as PropType<ContentVersion>,
   timestamp: Number,
   isStale: Boolean,
@@ -32,11 +28,11 @@ defineProps({
     type: Boolean,
     default: true,
   },
-});
+})
 
 const emit = defineEmits<{
-  (event: "analyze"): void;
-}>();
+  (event: 'analyze'): void
+}>()
 </script>
 
 <template>

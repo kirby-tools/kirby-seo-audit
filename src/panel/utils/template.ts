@@ -6,7 +6,7 @@ export function renderTemplate(
   return input.replace(/\{(\w+)\}/g, (_, key: string) =>
     String(
       variables[key.toLowerCase()] ||
-        ((typeof fallback === "function" ? fallback(key) : fallback) ?? key),
+        ((typeof fallback === 'function' ? fallback(key) : fallback) ?? key),
     ),
-  );
+  )
 }

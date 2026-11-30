@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { PropType } from "vue";
-import type { Result, ResultRating } from "../../types";
-import { computed } from "vue";
-import RatingLight from "./RatingLight.vue";
+import type { PropType } from 'vue'
+import type { Result, ResultRating } from '../../types'
+import { computed } from 'vue'
+import RatingLight from './RatingLight.vue'
 
 const props = defineProps({
   result: {
@@ -17,22 +17,22 @@ const props = defineProps({
     type: String,
     required: true,
   },
-});
+})
 
-const TRAILING_EXCLAMATION_REGEX = /!$/;
+const TRAILING_EXCLAMATION_REGEX = /!$/
 
 const displayText = computed(() => {
-  const text = replaceTrailingExclamation(props.result.text);
-  return props.links ? text : stripTags(text);
-});
+  const text = replaceTrailingExclamation(props.result.text)
+  return props.links ? text : stripTags(text)
+})
 
 function replaceTrailingExclamation(text: string) {
-  return text.replace(TRAILING_EXCLAMATION_REGEX, ".");
+  return text.replace(TRAILING_EXCLAMATION_REGEX, '.')
 }
 
 function stripTags(html: string) {
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  return doc.body.textContent || "";
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  return doc.body.textContent || ''
 }
 </script>
 

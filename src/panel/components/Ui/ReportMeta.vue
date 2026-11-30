@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { PropType } from "vue";
-import type { ContentVersion, ReportLabels } from "../../types";
-import { computed } from "vue";
-import { formatReportMeta } from "../../utils/report-labels";
+import type { PropType } from 'vue'
+import type { ContentVersion, ReportLabels } from '../../types'
+import { computed } from 'vue'
+import { formatReportMeta } from '../../utils/report-labels'
 
 const props = defineProps({
   version: String as PropType<ContentVersion>,
@@ -15,9 +15,9 @@ const props = defineProps({
     type: Object as PropType<ReportLabels>,
     required: true,
   },
-});
+})
 
-const text = computed(() => formatReportMeta(props, props.labels));
+const text = computed(() => formatReportMeta(props, props.labels))
 </script>
 
 <template>

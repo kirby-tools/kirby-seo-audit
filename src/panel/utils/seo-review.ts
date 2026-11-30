@@ -1,26 +1,17 @@
-import type { Logger } from "kirbyuse";
-import type {
-  Assessment,
-  Category,
-  Result,
-  YoastAnalysisOptions,
-} from "../types";
-import { loadPluginModule, resolvePluginAsset } from "kirbyuse";
-import { LOG_LEVELS } from "../constants";
-import de from "../translations/assessments/de.json";
-import en from "../translations/assessments/en.json";
-import es from "../translations/assessments/es.json";
-import fr from "../translations/assessments/fr.json";
-import nl from "../translations/assessments/nl.json";
-import { altAttribute, headingStructureOrder, singleH1 } from "./assessments";
-import { resolveDocumentLocale } from "./locale";
-import { get } from "./safe-get";
-import {
-  filterYoastSeoResults,
-  flattenYoastSeoResults,
-  scoreToRating,
-} from "./seo-filter";
-import { renderTemplate } from "./template";
+import type { Logger } from 'kirbyuse'
+import type { Assessment, Category, Result, YoastAnalysisOptions } from '../types'
+import { loadPluginModule, resolvePluginAsset } from 'kirbyuse'
+import { LOG_LEVELS } from '../constants'
+import de from '../translations/assessments/de.json'
+import en from '../translations/assessments/en.json'
+import es from '../translations/assessments/es.json'
+import fr from '../translations/assessments/fr.json'
+import nl from '../translations/assessments/nl.json'
+import { altAttribute, headingStructureOrder, singleH1 } from './assessments'
+import { resolveDocumentLocale } from './locale'
+import { get } from './safe-get'
+import { filterYoastSeoResults, flattenYoastSeoResults, scoreToRating } from './seo-filter'
+import { renderTemplate } from './template'
 
 const TRANSLATIONS: Record<string, Record<string, unknown>> = {
   de,
@@ -28,7 +19,7 @@ const TRANSLATIONS: Record<string, Record<string, unknown>> = {
   es,
   fr,
   nl,
-};
+}
 
 const ASSESSMENTS: Record<string, Record<string, Assessment>> = {
   seo: {
@@ -36,7 +27,7 @@ const ASSESSMENTS: Record<string, Record<string, Assessment>> = {
     headingStructureOrder,
     singleH1,
   },
-};
+}
 
 export function createSeoReport({
   htmlDocument,
@@ -44,23 +35,20 @@ export function createSeoReport({
   assessments: selectedAssessments,
   language,
 }: {
-  htmlDocument: Document;
-  contentSelector: string;
-  assessments: string[];
-  language: string;
+  htmlDocument: Document
+  contentSelector: string
+  assessments: string[]
+  language: string
 }): Partial<Record<Category, Result[]>> {
-  const translations = TRANSLATIONS[language] ?? TRANSLATIONS.en;
-  const results: Record<string, Result[]> = {};
+  const translations = TRANSLATIONS[language] ?? TRANSLATIONS.en
+  const results: Record<string, Result[]> = {}
 
   for (const [category, assessments] of Object.entries(ASSESSMENTS)) {
-    const categoryResults: Result[] = [];
+    const categoryResults: Result[] = []
 
     for (const [key, assessmentFn] of Object.entries(assessments)) {
-      if (
-        selectedAssessments.length > 0 &&
-        !selectedAssessments.includes(key.toLowerCase())
-      ) {
-        continue;
+      if (selectedAssessments.length > 0 && !selectedAssessments.includes(key.toLowerCase())) {
+        continue
       }
 
       const {
@@ -71,34 +59,31 @@ export function createSeoReport({
       } = assessmentFn({
         htmlDocument,
         contentSelector,
-      });
+      })
 
-      const template = get(translations, `${key}.${translation}`);
+      const template = get(translations, `${key}.${translation}`)
 
-      if (!template) continue;
+      if (!template) continue
 
-      const label = get(translations, `${key}._label`, key);
+      const label = get(translations, `${key}._label`, key)
 
       // Lowercase all keys in context for the template renderer.
       const templateContext = Object.fromEntries(
-        Object.entries(context).map(([key, value]) => [
-          key.toLowerCase(),
-          value,
-        ]),
-      );
+        Object.entries(context).map(([key, value]) => [key.toLowerCase(), value]),
+      )
 
       categoryResults.push({
         score,
         rating: scoreToRating(score),
         text: `${label}: ${renderTemplate(template, templateContext)}`,
         details,
-      });
+      })
     }
 
-    results[category] = categoryResults;
+    results[category] = categoryResults
   }
 
-  return results;
+  return results
 }
 
 export async function createYoastSeoReport({
@@ -108,70 +93,66 @@ export async function createYoastSeoReport({
   language,
   logger,
 }: {
-  htmlDocument: Document;
-  contentSelector: string;
-  options: YoastAnalysisOptions;
-  language: string;
-  logger?: Logger;
+  htmlDocument: Document
+  contentSelector: string
+  options: YoastAnalysisOptions
+  language: string
+  logger?: Logger
 }) {
-  const { Paper, helpers, AnalysisTranslations } =
-    await loadPluginModule("yoastseo");
+  const { Paper, helpers, AnalysisTranslations } = await loadPluginModule('yoastseo')
 
-  const paperLocale = options.language.split("-")[0]!;
-  const worker = await loadYoastSeoAnalysisWebWorker(paperLocale);
+  const paperLocale = options.language.split('-')[0]!
+  const worker = await loadYoastSeoAnalysisWebWorker(paperLocale)
 
   await worker.initialize({
     // https://github.com/pimterry/loglevel
-    logLevel: import.meta.env.DEV
-      ? "trace"
-      : (LOG_LEVELS[options.logLevel] ?? "info"),
+    logLevel: import.meta.env.DEV ? 'trace' : (LOG_LEVELS[options.logLevel] ?? 'info'),
     translations: {
       default: AnalysisTranslations[language] ?? {
-        domain: "wordpress-seo",
+        domain: 'wordpress-seo',
         locale_data: {
-          "wordpress-seo": {
-            "": {},
+          'wordpress-seo': {
+            '': {},
           },
         },
       },
     },
-  });
+  })
 
-  const paperText = extractContent(htmlDocument, contentSelector);
+  const paperText = extractContent(htmlDocument, contentSelector)
 
   if (options.logLevel > 1) {
     if (contentSelector) {
-      logger?.info("Content selector:", contentSelector);
+      logger?.info('Content selector:', contentSelector)
     }
 
-    const elements = htmlDocument.querySelectorAll(contentSelector);
-    logger?.info("Elements by content selector:", elements);
-    logger?.info("Analyzing content:", paperText);
+    const elements = htmlDocument.querySelectorAll(contentSelector)
+    logger?.info('Elements by content selector:', elements)
+    logger?.info('Analyzing content:', paperText)
   }
 
   const paper = new Paper(paperText, {
     keyword: options.keyword,
-    synonyms: options.synonyms.join(","),
+    synonyms: options.synonyms.join(','),
     slug: new URL(options.url).pathname,
     permalink: options.url,
     title: options.title,
     titleWidth: helpers.measureTextWidth(options.title),
     description: options.description,
-    locale: options.language.replace("-", "_"),
-  });
+    locale: options.language.replace('-', '_'),
+  })
 
-  const { result: rawResult } = await worker.analyze(paper);
-  const analysisResults = flattenYoastSeoResults(rawResult);
+  const { result: rawResult } = await worker.analyze(paper)
+  const analysisResults = flattenYoastSeoResults(rawResult)
 
   if (options.logLevel > 1) {
-    logger?.info("Yoast SEO analysis results:", analysisResults);
+    logger?.info('Yoast SEO analysis results:', analysisResults)
   }
 
-  return filterYoastSeoResults(analysisResults, options, paperLocale);
+  return filterYoastSeoResults(analysisResults, options, paperLocale)
 }
 
-let analysisWorker:
-  { language: string; worker: Worker; wrapper: any } | undefined;
+let analysisWorker: { language: string; worker: Worker; wrapper: any } | undefined
 
 /**
  * Creates the analysis worker, cached per language – the worker picks its
@@ -179,59 +160,55 @@ let analysisWorker:
  */
 async function loadYoastSeoAnalysisWebWorker(language: string) {
   if (analysisWorker?.language === language) {
-    return analysisWorker.wrapper;
+    return analysisWorker.wrapper
   }
 
-  analysisWorker?.worker.terminate();
+  analysisWorker?.worker.terminate()
 
-  const { url: workerSrc } = resolvePluginAsset("worker.js");
-  const { AnalysisWorkerWrapper } = await loadPluginModule("yoastseo");
+  const { url: workerSrc } = resolvePluginAsset('worker.js')
+  const { AnalysisWorkerWrapper } = await loadPluginModule('yoastseo')
 
-  const worker = new Worker(workerSrc);
-  worker.postMessage({ language });
+  const worker = new Worker(workerSrc)
+  worker.postMessage({ language })
 
   analysisWorker = {
     language,
     worker,
     wrapper: new AnalysisWorkerWrapper(worker),
-  };
+  }
 
-  return analysisWorker.wrapper;
+  return analysisWorker.wrapper
 }
 
 export async function prepareContent(html: string) {
-  const parser = new DOMParser();
-  const htmlDocument = parser.parseFromString(html, "text/html");
+  const parser = new DOMParser()
+  const htmlDocument = parser.parseFromString(html, 'text/html')
 
-  for (const tag of [...htmlDocument.body.querySelectorAll("script, style")]) {
-    tag.remove();
+  for (const tag of [...htmlDocument.body.querySelectorAll('script, style')]) {
+    tag.remove()
   }
 
-  const language = resolveDocumentLocale(htmlDocument.documentElement.lang);
+  const language = resolveDocumentLocale(htmlDocument.documentElement.lang)
 
   const title =
     htmlDocument.title ||
     // eslint-disable-next-line unicorn/prefer-dom-node-text-content
-    htmlDocument.querySelector("h1")?.innerText ||
+    htmlDocument.querySelector('h1')?.innerText ||
     // eslint-disable-next-line unicorn/prefer-dom-node-text-content
-    htmlDocument.querySelector("h2")?.innerText ||
-    "";
+    htmlDocument.querySelector('h2')?.innerText ||
+    ''
   const description =
-    htmlDocument.querySelector<HTMLMetaElement>('meta[name="description"]')
-      ?.content || "";
+    htmlDocument.querySelector<HTMLMetaElement>('meta[name="description"]')?.content || ''
 
   return {
     htmlDocument,
     language,
     title,
     description,
-  };
+  }
 }
 
-export function extractContent(
-  htmlDocument: Document,
-  contentSelector: string,
-) {
-  const elements = htmlDocument.querySelectorAll(contentSelector);
-  return Array.from(elements, (element) => element.outerHTML).join("\n");
+export function extractContent(htmlDocument: Document, contentSelector: string) {
+  const elements = htmlDocument.querySelectorAll(contentSelector)
+  return Array.from(elements, (element) => element.outerHTML).join('\n')
 }

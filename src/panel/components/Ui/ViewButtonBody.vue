@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { PropType } from "vue";
-import type { CategoryRating, Rating } from "../../types";
-import { computed } from "vue";
-import { worstRating } from "../../utils/seo-score";
+import type { PropType } from 'vue'
+import type { CategoryRating, Rating } from '../../types'
+import { computed } from 'vue'
+import { worstRating } from '../../utils/seo-score'
 
 const props = defineProps({
   label: {
@@ -11,31 +11,31 @@ const props = defineProps({
   },
   theme: {
     type: String,
-    default: "positive-icon",
+    default: 'positive-icon',
   },
   rating: Object as PropType<Rating>,
   isAnalyzing: Boolean,
-});
+})
 
 const emit = defineEmits<{
-  (event: "click"): void;
-}>();
+  (event: 'click'): void
+}>()
 
 const BADGE_THEMES: Record<CategoryRating, string> = {
-  good: "positive",
-  ok: "notice",
-  bad: "negative",
-  none: "passive",
-};
+  good: 'positive',
+  ok: 'notice',
+  bad: 'negative',
+  none: 'passive',
+}
 
 const badge = computed(() => {
-  if (!props.rating?.timestamp) return undefined;
+  if (!props.rating?.timestamp) return undefined
 
   return {
     theme: BADGE_THEMES[worstRating(props.rating)],
-    text: props.rating.isStale ? "!" : undefined,
-  };
-});
+    text: props.rating.isStale ? '!' : undefined,
+  }
+})
 </script>
 
 <template>

@@ -5,31 +5,24 @@ import type {
   PreviewUrlResponse,
   ProxyResponse,
   Report,
-} from "../types";
-import { useContent, usePanel } from "kirbyuse";
-import {
-  PLUGIN_PREVIEW_URL_API_ROUTE,
-  PLUGIN_PROXY_API_ROUTE,
-} from "../constants";
+} from '../types'
+import { useContent, usePanel } from 'kirbyuse'
+import { PLUGIN_PREVIEW_URL_API_ROUTE, PLUGIN_PROXY_API_ROUTE } from '../constants'
 import {
   IncompatibleLocaleError,
   MissingPreviewUrlError,
   PreviewResponseError,
   PreviewUnreachableError,
-} from "../utils/error";
-import { resolveReportLanguage } from "../utils/locale";
-import {
-  createSeoReport,
-  createYoastSeoReport,
-  prepareContent,
-} from "../utils/seo-review";
-import { rateReport } from "../utils/seo-score";
-import { useLogger } from "./logger";
+} from '../utils/error'
+import { resolveReportLanguage } from '../utils/locale'
+import { createSeoReport, createYoastSeoReport, prepareContent } from '../utils/seo-review'
+import { rateReport } from '../utils/seo-score'
+import { useLogger } from './logger'
 
 export function useSeoReview() {
-  const panel = usePanel();
-  const logger = useLogger();
-  const { currentContent } = useContent();
+  const panel = usePanel()
+  const logger = useLogger()
+  const { currentContent } = useContent()
 
   async function runAnalysis(
     path: string,
@@ -39,79 +32,65 @@ export function useSeoReview() {
   ): Promise<Report> {
     const target: PreviewTarget = __PLAYGROUND__
       ? { url: currentContent.value.targeturl }
-      : await resolvePreviewTarget(
-          path,
-          language,
-          await resolveContentVersion(),
-        );
-    const { results, ratings } = await generateReport(
-      target,
-      contentSelector,
-      options,
-    );
+      : await resolvePreviewTarget(path, language, await resolveContentVersion())
+    const { results, ratings } = await generateReport(target, contentSelector, options)
 
     return {
       results,
       ratings,
       version: target.version,
       timestamp: Date.now(),
-    };
+    }
   }
 
   function notifyReportError(error: unknown) {
-    logger.error(error);
+    logger.error(error)
 
     if (error instanceof PreviewResponseError) {
       panel.notification.error(
         panel.t(
           // Only the proxy can send credentials the editor's browser lacks.
           error.status === 401 && error.isProxied
-            ? "johannschopplich.seo-audit.error.previewUnauthorized"
-            : "johannschopplich.seo-audit.error.previewResponse",
+            ? 'johannschopplich.seo-audit.error.previewUnauthorized'
+            : 'johannschopplich.seo-audit.error.previewResponse',
           { url: error.url, status: error.status },
         ),
-      );
-      return;
+      )
+      return
     }
 
     if (error instanceof PreviewUnreachableError) {
       panel.notification.error(
-        panel.t("johannschopplich.seo-audit.error.previewUnreachable", {
+        panel.t('johannschopplich.seo-audit.error.previewUnreachable', {
           url: error.url,
         }),
-      );
-      return;
+      )
+      return
     }
 
     if (error instanceof MissingPreviewUrlError) {
-      panel.notification.error(
-        panel.t("johannschopplich.seo-audit.error.missingPreviewUrl"),
-      );
-      return;
+      panel.notification.error(panel.t('johannschopplich.seo-audit.error.missingPreviewUrl'))
+      return
     }
 
     if (error instanceof IncompatibleLocaleError) {
       panel.notification.error(
-        panel.t("johannschopplich.seo-audit.error.incompatibleLocale", {
+        panel.t('johannschopplich.seo-audit.error.incompatibleLocale', {
           locale: error.locale.toUpperCase(),
           assessment: error.assessment,
-          compatibleLocales: error.compatibleLocales
-            .map((i) => i.toUpperCase())
-            .join(", "),
+          compatibleLocales: error.compatibleLocales.map((i) => i.toUpperCase()).join(', '),
         }),
-      );
-      return;
+      )
+      return
     }
 
-    panel.notification.error(
-      panel.t("johannschopplich.seo-audit.notification.analyzeError"),
-    );
+    panel.notification.error(panel.t('johannschopplich.seo-audit.notification.analyzeError'))
   }
 
   return {
     runAnalysis,
     notifyReportError,
-  };
+  }
 }
 
 async function resolvePreviewTarget(
@@ -119,16 +98,15 @@ async function resolvePreviewTarget(
   language: string | null,
   version: ContentVersion,
 ): Promise<PreviewTarget> {
-  const panel = usePanel();
-  const { url, version: resolvedVersion } =
-    await panel.api.get<PreviewUrlResponse>(
-      PLUGIN_PREVIEW_URL_API_ROUTE,
-      { path, version },
-      { language, silent: true },
-    );
+  const panel = usePanel()
+  const { url, version: resolvedVersion } = await panel.api.get<PreviewUrlResponse>(
+    PLUGIN_PREVIEW_URL_API_ROUTE,
+    { path, version },
+    { language, silent: true },
+  )
 
   if (!url) {
-    throw new MissingPreviewUrlError({ path });
+    throw new MissingPreviewUrlError({ path })
   }
 
   return {
@@ -136,7 +114,7 @@ async function resolvePreviewTarget(
     path,
     language,
     version: resolvedVersion,
-  };
+  }
 }
 
 /**
@@ -144,53 +122,51 @@ async function resolvePreviewTarget(
  * shows; an editor who cannot save analyzes them all the same.
  */
 async function resolveContentVersion(): Promise<ContentVersion> {
-  const { content, hasChanges, isEditable } = useContent();
+  const { content, hasChanges, isEditable } = useContent()
 
   if (!hasChanges.value) {
-    return "latest";
+    return 'latest'
   }
 
   if (isEditable.value) {
-    await content.save(content.version("changes"));
+    await content.save(content.version('changes'))
   }
 
-  return "changes";
+  return 'changes'
 }
 
 async function generateReport(
   target: PreviewTarget,
   contentSelector: string,
   options: AnalysisOptions,
-): Promise<Pick<Report, "results" | "ratings">> {
-  const logger = useLogger();
-  logger.info("Starting SEO analysis for", target.url);
+): Promise<Pick<Report, 'results' | 'ratings'>> {
+  const logger = useLogger()
+  logger.info('Starting SEO analysis for', target.url)
 
   if (import.meta.env.DEV) {
-    options.logLevel = 3;
+    options.logLevel = 3
   }
 
-  const html = await fetchHtml(target);
-  const { htmlDocument, language, title, description } =
-    await prepareContent(html);
+  const html = await fetchHtml(target)
+  const { htmlDocument, language, title, description } = await prepareContent(html)
 
   options.assessments = options.assessments.map((i) => {
-    let assessment = i.toLowerCase();
+    let assessment = i.toLowerCase()
     // Trim trailing `assessment` suffix if present.
-    if (assessment.endsWith("assessment"))
-      assessment = assessment.slice(0, -10);
-    return assessment;
-  });
+    if (assessment.endsWith('assessment')) assessment = assessment.slice(0, -10)
+    return assessment
+  })
 
   const panelLanguage = __PLAYGROUND__
     ? useContent().currentContent.value.language
-    : resolveReportLanguage(usePanel().translation.code);
+    : resolveReportLanguage(usePanel().translation.code)
 
   const kirbySeoResult = createSeoReport({
     htmlDocument,
     contentSelector,
     assessments: options.assessments,
     language: panelLanguage,
-  });
+  })
 
   const yoastSeoResult = await createYoastSeoReport({
     htmlDocument,
@@ -204,35 +180,32 @@ async function generateReport(
     },
     language: panelLanguage,
     logger,
-  });
+  })
 
   const results = {
     seo: [...(kirbySeoResult.seo ?? []), ...(yoastSeoResult.seo ?? [])],
-    readability: [
-      ...(kirbySeoResult.readability ?? []),
-      ...(yoastSeoResult.readability ?? []),
-    ],
-  };
+    readability: [...(kirbySeoResult.readability ?? []), ...(yoastSeoResult.readability ?? [])],
+  }
 
   return {
     results,
-    ratings: rateReport(results, language.split("-")[0]!),
-  };
+    ratings: rateReport(results, language.split('-')[0]!),
+  }
 }
 
 async function fetchHtml({ url, path, language, version }: PreviewTarget) {
   // Same-origin pages raise no CORS question, so the browser reads them itself.
   if (location.origin === new URL(url).origin) {
-    let response: Response;
+    let response: Response
     try {
-      response = await fetch(url);
+      response = await fetch(url)
     } catch {
-      throw new PreviewUnreachableError({ url });
+      throw new PreviewUnreachableError({ url })
     }
     if (!response.ok) {
-      throw new PreviewResponseError({ url, status: response.status });
+      throw new PreviewResponseError({ url, status: response.status })
     }
-    return await response.text();
+    return await response.text()
   }
 
   // The proxy derives the URL from the model, so it takes the Panel path. Only
@@ -246,10 +219,10 @@ async function fetchHtml({ url, path, language, version }: PreviewTarget) {
     PLUGIN_PROXY_API_ROUTE,
     path ? { path, version } : { url },
     { language, silent: true },
-  );
+  )
 
   if (code === null) {
-    throw new PreviewUnreachableError({ url: fetchedUrl });
+    throw new PreviewUnreachableError({ url: fetchedUrl })
   }
 
   if (!(code >= 200 && code < 300)) {
@@ -257,8 +230,8 @@ async function fetchHtml({ url, path, language, version }: PreviewTarget) {
       url: fetchedUrl,
       status: code,
       isProxied: true,
-    });
+    })
   }
 
-  return html;
+  return html
 }

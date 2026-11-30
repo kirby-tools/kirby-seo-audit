@@ -1,25 +1,21 @@
 <script setup lang="ts">
-import type { PropType } from "vue";
-import type { AnalyzeOnTrigger, LogLevel } from "../constants";
-import type { AnalysisOptions } from "../types";
-import { licenseProps } from "@kirby-tools/licensing";
-import { LicensingButtonGroup } from "@kirby-tools/licensing/components";
-import { useContent, usePanel } from "kirbyuse";
+import type { PropType } from 'vue'
+import type { AnalyzeOnTrigger, LogLevel } from '../constants'
+import type { AnalysisOptions } from '../types'
+import { licenseProps } from '@kirby-tools/licensing'
+import { LicensingButtonGroup } from '@kirby-tools/licensing/components'
+import { useContent, usePanel } from 'kirbyuse'
 import {
   disabled as disabledProp,
   help as helpProp,
   id as idProp,
   name as nameProp,
-} from "kirbyuse/props";
-import throttle from "throttleit";
-import { ref, watch } from "vue";
-import { useAnalysis, usePluginContext, useReportLabels } from "../composables";
-import {
-  resolveKeyphrase,
-  resolveLogLevelIndex,
-  resolveSynonyms,
-} from "../utils/analysis-options";
-import FieldBody from "./Ui/FieldBody.vue";
+} from 'kirbyuse/props'
+import throttle from 'throttleit'
+import { ref, watch } from 'vue'
+import { useAnalysis, usePluginContext, useReportLabels } from '../composables'
+import { resolveKeyphrase, resolveLogLevelIndex, resolveSynonyms } from '../utils/analysis-options'
+import FieldBody from './Ui/FieldBody.vue'
 
 const props = defineProps({
   // Declared to keep `disabled` off `k-field`, so the field never looks disabled.
@@ -41,7 +37,7 @@ const props = defineProps({
   },
   contentSelector: {
     type: String,
-    default: "body",
+    default: 'body',
   },
   links: {
     type: Boolean,
@@ -58,19 +54,19 @@ const props = defineProps({
   },
   logLevel: String as PropType<LogLevel>,
   ...licenseProps,
-});
+})
 
-const panel = usePanel();
-const labels = useReportLabels();
-const hasLicenseButtons = !__PLAYGROUND__ && !__ZERO_ONE__;
-const { currentContent, modelPath } = useContent();
+const panel = usePanel()
+const labels = useReportLabels()
+const hasLicenseButtons = !__PLAYGROUND__ && !__ZERO_ONE__
+const { currentContent, modelPath } = useContent()
 
 // The playground writes it from its own toggle.
-const links = ref(props.links);
+const links = ref(props.links)
 
 const { analyze, isAnalyzing, rating, report } = useAnalysis({
   resolveOptions: resolveAnalysisOptions,
-  contentSelector: () => props.contentSelector || "body",
+  contentSelector: () => props.contentSelector || 'body',
   analyzeOn: () => props.analyzeOn,
   storage: {
     scope: () => ({
@@ -80,66 +76,56 @@ const { analyze, isAnalyzing, rating, report } = useAnalysis({
     }),
     isPersisted: () => props.persisted,
   },
-});
+})
 
 if (__PLAYGROUND__) {
-  const throttledAnalyze = throttle(analyzeAndNotify, 1000);
+  const throttledAnalyze = throttle(analyzeAndNotify, 1000)
   watch(
     () => currentContent.value.assessments,
     (newValue, oldValue) => {
       if (JSON.stringify(newValue) !== JSON.stringify(oldValue)) {
-        throttledAnalyze();
+        throttledAnalyze()
       }
     },
-  );
+  )
   watch(
     () => currentContent.value.language,
     (newValue, oldValue) => {
       if (newValue !== oldValue) {
-        analyzeAndNotify();
+        analyzeAndNotify()
       }
     },
-  );
+  )
   watch(
     () => currentContent.value.links,
     (value) => {
-      links.value = value;
+      links.value = value
     },
-  );
+  )
 }
 
 async function resolveAnalysisOptions(): Promise<AnalysisOptions> {
-  const { config } = await usePluginContext();
+  const { config } = await usePluginContext()
 
   return {
-    assessments: __PLAYGROUND__
-      ? currentContent.value.assessments
-      : props.assessments,
+    assessments: __PLAYGROUND__ ? currentContent.value.assessments : props.assessments,
     logLevel: resolveLogLevelIndex(props.logLevel, config.logLevel),
-    keyword: resolveKeyphrase(
-      currentContent.value,
-      props.keyphrase,
-      props.keyphraseField,
-    ),
-    synonyms: resolveSynonyms(
-      currentContent.value,
-      props.synonyms,
-      props.synonymsField,
-    ),
-  };
+    keyword: resolveKeyphrase(currentContent.value, props.keyphrase, props.keyphraseField),
+    synonyms: resolveSynonyms(currentContent.value, props.synonyms, props.synonymsField),
+  }
 }
 
 async function analyzeAndNotify() {
-  const newReport = await analyze();
+  const newReport = await analyze()
 
   if (!newReport) {
-    return;
+    return
   }
 
   panel.notification.success({
-    icon: "check",
-    message: panel.t("johannschopplich.seo-audit.notification.analyzeSuccess"),
-  });
+    icon: 'check',
+    message: panel.t('johannschopplich.seo-audit.notification.analyzeSuccess'),
+  })
 }
 </script>
 

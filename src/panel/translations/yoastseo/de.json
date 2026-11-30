@@ -54,9 +54,7 @@
       "%1$sFunction words in keyphrase%3$s: Your keyphrase \"%4$s\" contains function words only. %2$sLearn more about what makes a good keyphrase.%3$s": [
         "%1$sFunktionswörter in der Keyphrase%3$s: Deine Keyphrase „%4$s“ enthält nur Funktionswörter. %2$sErfahre mehr darüber, was eine gute Keyphrase ausmacht.%3$s"
       ],
-      "%1$sImages and videos%2$s: Good job!": [
-        "%1$sBilder und Videos%2$s: Gut gemacht!"
-      ],
+      "%1$sImages and videos%2$s: Good job!": ["%1$sBilder und Videos%2$s: Gut gemacht!"],
       "%1$sImages and videos%3$s: No images or videos appear on this page. %2$sAdd some%3$s!": [
         "%1$sBilder und Videos%3$s: Auf dieser Seite erscheinen keine Bilder oder Videos. %2$sFüge welche hinzu%3$s!"
       ],
@@ -127,9 +125,7 @@
       "%1$sKeyphrase in meta description%3$s: %2$sPlease add both a keyphrase and a meta description containing the keyphrase%3$s.": [
         "%1$sKeyphrase in der Meta-Beschreibung%3$s: %2$sBitte füge sowohl eine Keyphrase als auch eine Meta-Beschreibung hinzu, die die Keyphrase enthält%3$s."
       ],
-      "%1$sKeyphrase in slug%2$s: Great work!": [
-        "%1$sKeyphrase im Slug%2$s: Großartige Arbeit!"
-      ],
+      "%1$sKeyphrase in slug%2$s: Great work!": ["%1$sKeyphrase im Slug%2$s: Großartige Arbeit!"],
       "%1$sKeyphrase in slug%2$s: More than half of your keyphrase appears in the slug. That's great!": [
         "%1$sKeyphrase im Slug%2$s: Mehr als die Hälfte deiner Keyphrase erscheint im Slug. Das ist großartig!"
       ],
@@ -161,9 +157,7 @@
       "%1$sKeyphrase in subheading%3$s: You are not using any higher-level subheadings containing the keyphrase or its synonyms. %2$sFix that%3$s!": [
         "%1$sKeyphrase in Zwischenüberschrift%3$s: Du verwendest keine übergeordneten Zwischenüberschriften, die die Keyphrase oder ihre Synonyme enthalten. %2$sBehebe das%3$s!"
       ],
-      "%1$sKeyphrase length%2$s: Good job!": [
-        "%1$sKeyphrase-Länge%2$s: Gut gemacht!"
-      ],
+      "%1$sKeyphrase length%2$s: Good job!": ["%1$sKeyphrase-Länge%2$s: Gut gemacht!"],
       "%1$sKeyphrase length%3$s: %2$sSet a keyphrase in order to calculate your SEO score%3$s.": [
         "%1$sKeyphrase-Länge%3$s: %2$sLege eine Keyphrase fest, um deinen SEO-Score zu berechnen%3$s."
       ],
@@ -185,9 +179,7 @@
       "%1$sNot enough content%2$s: %3$sPlease add some content to enable a good analysis%2$s.": [
         "%1$sNicht genug Inhalt%2$s: %3$sBitte füge etwas Inhalt hinzu, um eine gute Analyse zu ermöglichen%2$s."
       ],
-      "%1$sOutbound links%2$s: Good job!": [
-        "%1$sAusgehende Links%2$s: Gut gemacht!"
-      ],
+      "%1$sOutbound links%2$s: Good job!": ["%1$sAusgehende Links%2$s: Gut gemacht!"],
       "%1$sOutbound links%2$s: There are both nofollowed and normal outbound links on this page. Good job!": [
         "%1$sAusgehende Links%2$s: Auf dieser Seite gibt es sowohl nofollow- als auch normale ausgehende Links. Gut gemacht!"
       ],
@@ -229,9 +221,7 @@
         "%1$sSatzlänge%2$s: %3$s der Sätze enthalten mehr als %4$d Wörter, was mehr als das empfohlene Maximum von %5$s ist. %6$sVersuche, die Sätze zu kürzen%2$s."
       ],
       "%1$sSentence length%2$s: Great!": ["%1$sSatzlänge%2$s: Großartig!"],
-      "%1$sSEO title width%2$s: Good job!": [
-        "%1$sSEO-Titelbreite%2$s: Gut gemacht!"
-      ],
+      "%1$sSEO title width%2$s: Good job!": ["%1$sSEO-Titelbreite%2$s: Gut gemacht!"],
       "%1$sSEO title width%3$s: %2$sPlease create an SEO title%3$s.": [
         "%1$sSEO-Titelbreite%3$s: %2$sBitte erstelle einen SEO-Titel%3$s."
       ],
@@ -281,9 +271,7 @@
       "%1$sTransition words%2$s: Only %3$s of the sentences contain transition words, which is not enough. %4$sUse more of them%2$s.": [
         "%1$sÜbergangswörter%2$s: Nur %3$s der Sätze enthalten Übergangswörter, was nicht genug ist. %4$sVerwende mehr davon%2$s."
       ],
-      "%1$sTransition words%2$s: Well done!": [
-        "%1$sÜbergangswörter%2$s: Gut gemacht!"
-      ],
+      "%1$sTransition words%2$s: Well done!": ["%1$sÜbergangswörter%2$s: Gut gemacht!"],
       "%1$sTransition words%2$s: You are not using any transition words, but your text is short enough and probably doesn't need them.": [
         "%1$sÜbergangswörter%2$s: Du verwendest keine Übergangswörter, aber dein Text ist kurz genug und braucht sie wahrscheinlich nicht."
       ],

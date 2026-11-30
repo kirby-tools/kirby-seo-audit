@@ -54,9 +54,7 @@
       "%1$sFunction words in keyphrase%3$s: Your keyphrase \"%4$s\" contains function words only. %2$sLearn more about what makes a good keyphrase.%3$s": [
         "%1$sPalabras funcionales en keyphrase%3$s: Tu keyphrase «%4$s» contiene solo palabras funcionales. %2$sDescubre qué hace que una keyphrase sea buena.%3$s"
       ],
-      "%1$sImages and videos%2$s: Good job!": [
-        "%1$sImágenes y vídeos%2$s: ¡Buen trabajo!"
-      ],
+      "%1$sImages and videos%2$s: Good job!": ["%1$sImágenes y vídeos%2$s: ¡Buen trabajo!"],
       "%1$sImages and videos%3$s: No images or videos appear on this page. %2$sAdd some%3$s!": [
         "%1$sImágenes y vídeos%3$s: No aparecen imágenes ni vídeos en esta página. %2$s¡Añade algunos%3$s!"
       ],
@@ -161,9 +159,7 @@
       "%1$sKeyphrase in subheading%3$s: You are not using any higher-level subheadings containing the keyphrase or its synonyms. %2$sFix that%3$s!": [
         "%1$sKeyphrase en subtítulo%3$s: No estás usando ningún subtítulo de nivel superior que contenga la keyphrase o sus sinónimos. %2$s¡Corrígelo%3$s!"
       ],
-      "%1$sKeyphrase length%2$s: Good job!": [
-        "%1$sLongitud de la keyphrase%2$s: ¡Buen trabajo!"
-      ],
+      "%1$sKeyphrase length%2$s: Good job!": ["%1$sLongitud de la keyphrase%2$s: ¡Buen trabajo!"],
       "%1$sKeyphrase length%3$s: %2$sSet a keyphrase in order to calculate your SEO score%3$s.": [
         "%1$sLongitud de la keyphrase%3$s: %2$sEstablece una keyphrase para calcular tu puntuación SEO%3$s."
       ],
@@ -185,9 +181,7 @@
       "%1$sNot enough content%2$s: %3$sPlease add some content to enable a good analysis%2$s.": [
         "%1$sContenido insuficiente%2$s: %3$sPor favor, añade algo de contenido para permitir un buen análisis%2$s."
       ],
-      "%1$sOutbound links%2$s: Good job!": [
-        "%1$sEnlaces salientes%2$s: ¡Buen trabajo!"
-      ],
+      "%1$sOutbound links%2$s: Good job!": ["%1$sEnlaces salientes%2$s: ¡Buen trabajo!"],
       "%1$sOutbound links%2$s: There are both nofollowed and normal outbound links on this page. Good job!": [
         "%1$sEnlaces salientes%2$s: Hay enlaces salientes tanto nofollow como normales en esta página. ¡Buen trabajo!"
       ],
@@ -228,12 +222,8 @@
         "%1$sLongitud de oraciones%2$s: %3$s de las oraciones contienen más de %4$d palabra, lo cual es más que el máximo recomendado de %5$s. %6$sIntenta acortar las oraciones%2$s.",
         "%1$sLongitud de oraciones%2$s: %3$s de las oraciones contienen más de %4$d palabras, lo cual es más que el máximo recomendado de %5$s. %6$sIntenta acortar las oraciones%2$s."
       ],
-      "%1$sSentence length%2$s: Great!": [
-        "%1$sLongitud de oraciones%2$s: ¡Excelente!"
-      ],
-      "%1$sSEO title width%2$s: Good job!": [
-        "%1$sAncho del título SEO%2$s: ¡Buen trabajo!"
-      ],
+      "%1$sSentence length%2$s: Great!": ["%1$sLongitud de oraciones%2$s: ¡Excelente!"],
+      "%1$sSEO title width%2$s: Good job!": ["%1$sAncho del título SEO%2$s: ¡Buen trabajo!"],
       "%1$sSEO title width%3$s: %2$sPlease create an SEO title%3$s.": [
         "%1$sAncho del título SEO%3$s: %2$sPor favor, crea un título SEO%3$s."
       ],
@@ -283,9 +273,7 @@
       "%1$sTransition words%2$s: Only %3$s of the sentences contain transition words, which is not enough. %4$sUse more of them%2$s.": [
         "%1$sPalabras de transición%2$s: Solo %3$s de las oraciones contienen palabras de transición, lo cual no es suficiente. %4$sUsa más de ellas%2$s."
       ],
-      "%1$sTransition words%2$s: Well done!": [
-        "%1$sPalabras de transición%2$s: ¡Bien hecho!"
-      ],
+      "%1$sTransition words%2$s: Well done!": ["%1$sPalabras de transición%2$s: ¡Bien hecho!"],
       "%1$sTransition words%2$s: You are not using any transition words, but your text is short enough and probably doesn't need them.": [
         "%1$sPalabras de transición%2$s: No estás usando ninguna palabra de transición, pero tu texto es lo suficientemente corto y probablemente no las necesita."
       ],

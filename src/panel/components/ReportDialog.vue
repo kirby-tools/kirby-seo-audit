@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import type { PropType } from "vue";
-import type { ContentVersion, Report } from "../types";
-import { useLicenseStatus } from "@kirby-tools/licensing";
-import { LicensingButtonGroup } from "@kirby-tools/licensing/components";
-import { usePluginContext, useReportLabels } from "../composables";
-import ReportDialogBody from "./Ui/ReportDialogBody.vue";
+import type { PropType } from 'vue'
+import type { ContentVersion, Report } from '../types'
+import { useLicenseStatus } from '@kirby-tools/licensing'
+import { LicensingButtonGroup } from '@kirby-tools/licensing/components'
+import { usePluginContext, useReportLabels } from '../composables'
+import ReportDialogBody from './Ui/ReportDialogBody.vue'
 
 defineProps({
   results: {
-    type: Object as PropType<Report["results"]>,
+    type: Object as PropType<Report['results']>,
     required: true,
   },
   ratings: {
-    type: Object as PropType<Report["ratings"]>,
+    type: Object as PropType<Report['ratings']>,
     required: true,
   },
   version: String as PropType<ContentVersion>,
@@ -24,23 +24,23 @@ defineProps({
     type: Boolean,
     default: true,
   },
-});
+})
 
 const emit = defineEmits<{
-  (event: "cancel"): void;
-  (event: "close"): void;
-  (event: "input", value: unknown): void;
-  (event: "submit"): void;
-  (event: "success"): void;
-}>();
+  (event: 'cancel'): void
+  (event: 'close'): void
+  (event: 'input', value: unknown): void
+  (event: 'submit'): void
+  (event: 'success'): void
+}>()
 
-const labels = useReportLabels();
-const hasLicenseButtons = !__PLAYGROUND__ && !__ZERO_ONE__;
+const labels = useReportLabels()
+const hasLicenseButtons = !__PLAYGROUND__ && !__ZERO_ONE__
 
 const { licenseStatus, licenseDialog } = useLicenseStatus({
-  pluginId: "seo-audit",
+  pluginId: 'seo-audit',
   resolveContext: usePluginContext,
-});
+})
 </script>
 
 <template>
@@ -60,10 +60,7 @@ const { licenseStatus, licenseDialog } = useLicenseStatus({
       :links="links"
       :labels="labels"
     >
-      <template
-        v-if="hasLicenseButtons && licenseStatus && licenseDialog"
-        #options
-      >
+      <template v-if="hasLicenseButtons && licenseStatus && licenseDialog" #options>
         <LicensingButtonGroup
           :dialog="licenseDialog"
           :license-status="licenseStatus"

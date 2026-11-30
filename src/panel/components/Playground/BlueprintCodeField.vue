@@ -1,21 +1,21 @@
 <script setup lang="ts">
-import { useContent } from "kirbyuse";
+import { useContent } from 'kirbyuse'
 import {
   help as helpProp,
   id as idProp,
   label as labelProp,
   name as nameProp,
-} from "kirbyuse/props";
-import { computed } from "vue";
+} from 'kirbyuse/props'
+import { computed } from 'vue'
 
 defineProps({
   ...helpProp,
   ...idProp,
   ...labelProp,
   ...nameProp,
-});
+})
 
-const { currentContent } = useContent();
+const { currentContent } = useContent()
 
 const code = computed(() =>
   `
@@ -27,15 +27,14 @@ seoAudit:
   synonymsField: metaSynonyms
   links: ${currentContent.value.links}
   ${
-    Array.isArray(currentContent.value.assessments) &&
-    currentContent.value.assessments.length
+    Array.isArray(currentContent.value.assessments) && currentContent.value.assessments.length
       ? `assessments:\n${currentContent.value.assessments
           .map((i: string) => `    - ${i}`)
-          .join("\n")}`
-      : ""
+          .join('\n')}`
+      : ''
   }
 `.trim(),
-);
+)
 </script>
 
 <template>

@@ -1,36 +1,32 @@
 <script setup lang="ts">
-import type { PropType } from "vue";
-import type { AnalyzeOnTrigger, LogLevel } from "../constants";
-import type { AnalysisOptions, ButtonOptionsResponse } from "../types";
-import { useContent, usePanel } from "kirbyuse";
-import { useAnalysis, usePluginContext } from "../composables";
-import { PLUGIN_BUTTON_OPTIONS_API_ROUTE } from "../constants";
-import {
-  resolveKeyphrase,
-  resolveLogLevelIndex,
-  resolveSynonyms,
-} from "../utils/analysis-options";
-import ViewButtonBody from "./Ui/ViewButtonBody.vue";
+import type { PropType } from 'vue'
+import type { AnalyzeOnTrigger, LogLevel } from '../constants'
+import type { AnalysisOptions, ButtonOptionsResponse } from '../types'
+import { useContent, usePanel } from 'kirbyuse'
+import { useAnalysis, usePluginContext } from '../composables'
+import { PLUGIN_BUTTON_OPTIONS_API_ROUTE } from '../constants'
+import { resolveKeyphrase, resolveLogLevelIndex, resolveSynonyms } from '../utils/analysis-options'
+import ViewButtonBody from './Ui/ViewButtonBody.vue'
 
 // The view button props Kirby passes (`disabled`, `responsive`, …) would override the button's own.
-defineOptions({ inheritAttrs: false });
+defineOptions({ inheritAttrs: false })
 
 const props = defineProps({
   keyphrase: {
     type: String,
-    default: "",
+    default: '',
   },
   keyphraseField: {
     type: String,
-    default: "",
+    default: '',
   },
   synonyms: {
     type: [String, Array] as PropType<string | string[]>,
-    default: "",
+    default: '',
   },
   synonymsField: {
     type: String,
-    default: "",
+    default: '',
   },
   assessments: {
     type: Array as PropType<string[]>,
@@ -38,7 +34,7 @@ const props = defineProps({
   },
   contentSelector: {
     type: String,
-    default: "body",
+    default: 'body',
   },
   links: {
     type: Boolean,
@@ -53,40 +49,37 @@ const props = defineProps({
   },
   theme: {
     type: String,
-    default: "positive-icon",
+    default: 'positive-icon',
   },
-});
+})
 
-const panel = usePanel();
-const { currentContent, modelPath } = useContent();
+const panel = usePanel()
+const { currentContent, modelPath } = useContent()
 
 const { analyze, isAnalyzing, rating } = useAnalysis({
   resolveOptions: resolveAnalysisOptions,
-  contentSelector: () => props.contentSelector || "body",
+  contentSelector: () => props.contentSelector || 'body',
   analyzeOn: () => props.analyzeOn,
-});
+})
 
 function isNonEmptyString(value: unknown) {
-  return typeof value === "string" && value !== "";
+  return typeof value === 'string' && value !== ''
 }
 
-async function resolveAnalysisOptions(
-  language: string | null,
-): Promise<AnalysisOptions> {
-  const content = currentContent.value;
+async function resolveAnalysisOptions(language: string | null): Promise<AnalysisOptions> {
+  const content = currentContent.value
 
   // A view button's props reach the Panel unresolved, so the server resolves
   // a keyphrase or synonyms given as a non-empty string.
   const queriedProps: ButtonOptionsResponse =
-    !__PLAYGROUND__ &&
-    (isNonEmptyString(props.keyphrase) || isNonEmptyString(props.synonyms))
+    !__PLAYGROUND__ && (isNonEmptyString(props.keyphrase) || isNonEmptyString(props.synonyms))
       ? await panel.api.get<ButtonOptionsResponse>(
           PLUGIN_BUTTON_OPTIONS_API_ROUTE,
           { path: modelPath.value! },
           { language, silent: true },
         )
-      : props;
-  const { config } = await usePluginContext();
+      : props
+  const { config } = await usePluginContext()
 
   // The route answers `null` for a prop the blueprint doesn't set, like one
   // from `panel.viewButtons`, which the button then uses as written.
@@ -103,18 +96,18 @@ async function resolveAnalysisOptions(
       queriedProps.synonyms ?? props.synonyms,
       props.synonymsField,
     ),
-  };
+  }
 }
 
 async function openReport() {
-  const report = await analyze();
+  const report = await analyze()
 
   if (!report) {
-    return;
+    return
   }
 
   panel.dialog.open({
-    component: "k-seo-audit-report-dialog",
+    component: 'k-seo-audit-report-dialog',
     props: {
       results: report.results,
       ratings: report.ratings,
@@ -122,7 +115,7 @@ async function openReport() {
       timestamp: report.timestamp,
       links: props.links,
     },
-  });
+  })
 }
 </script>
 

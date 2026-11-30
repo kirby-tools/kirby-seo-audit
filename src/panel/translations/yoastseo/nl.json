@@ -54,9 +54,7 @@
       "%1$sFunction words in keyphrase%3$s: Your keyphrase \"%4$s\" contains function words only. %2$sLearn more about what makes a good keyphrase.%3$s": [
         "%1$sFunctiewoorden in keyphrase%3$s: Je keyphrase \"%4$s\" bevat alleen functiewoorden. %2$sLees meer over wat een goede keyphrase is.%3$s"
       ],
-      "%1$sImages and videos%2$s: Good job!": [
-        "%1$sAfbeeldingen en video's%2$s: Goed gedaan!"
-      ],
+      "%1$sImages and videos%2$s: Good job!": ["%1$sAfbeeldingen en video's%2$s: Goed gedaan!"],
       "%1$sImages and videos%3$s: No images or videos appear on this page. %2$sAdd some%3$s!": [
         "%1$sAfbeeldingen en video's%3$s: Er staan geen afbeeldingen of video's op deze pagina. %2$sVoeg er wat toe%3$s!"
       ],
@@ -127,9 +125,7 @@
       "%1$sKeyphrase in meta description%3$s: %2$sPlease add both a keyphrase and a meta description containing the keyphrase%3$s.": [
         "%1$sKeyphrase in de metabeschrijving%3$s: %2$sVoeg zowel een keyphrase als een metabeschrijving toe die de keyphrase bevat%3$s."
       ],
-      "%1$sKeyphrase in slug%2$s: Great work!": [
-        "%1$sKeyphrase in slug%2$s: Uitstekend werk!"
-      ],
+      "%1$sKeyphrase in slug%2$s: Great work!": ["%1$sKeyphrase in slug%2$s: Uitstekend werk!"],
       "%1$sKeyphrase in slug%2$s: More than half of your keyphrase appears in the slug. That's great!": [
         "%1$sKeyphrase in slug%2$s: Meer dan de helft van je keyphrase komt voor in de slug. Geweldig!"
       ],
@@ -161,9 +157,7 @@
       "%1$sKeyphrase in subheading%3$s: You are not using any higher-level subheadings containing the keyphrase or its synonyms. %2$sFix that%3$s!": [
         "%1$sKeyphrase in subkop%3$s: Je gebruikt geen subkoppen van hoger niveau die de keyphrase of synoniemen bevatten. %2$sLos dat op%3$s!"
       ],
-      "%1$sKeyphrase length%2$s: Good job!": [
-        "%1$sKeyphrase-lengte%2$s: Goed gedaan!"
-      ],
+      "%1$sKeyphrase length%2$s: Good job!": ["%1$sKeyphrase-lengte%2$s: Goed gedaan!"],
       "%1$sKeyphrase length%3$s: %2$sSet a keyphrase in order to calculate your SEO score%3$s.": [
         "%1$sKeyphrase-lengte%3$s: %2$sStel een keyphrase in om je SEO-score te berekenen%3$s."
       ],
@@ -185,9 +179,7 @@
       "%1$sNot enough content%2$s: %3$sPlease add some content to enable a good analysis%2$s.": [
         "%1$sNiet genoeg inhoud%2$s: %3$sVoeg wat inhoud toe om een goede analyse mogelijk te maken%2$s."
       ],
-      "%1$sOutbound links%2$s: Good job!": [
-        "%1$sUitgaande links%2$s: Goed gedaan!"
-      ],
+      "%1$sOutbound links%2$s: Good job!": ["%1$sUitgaande links%2$s: Goed gedaan!"],
       "%1$sOutbound links%2$s: There are both nofollowed and normal outbound links on this page. Good job!": [
         "%1$sUitgaande links%2$s: Er zijn zowel nofollow als normale uitgaande links op deze pagina. Goed gedaan!"
       ],
@@ -229,9 +221,7 @@
         "%1$sZinslengte%2$s: %3$s van de zinnen bevat meer dan %4$d woorden, wat meer is dan het aanbevolen maximum van %5$s. %6$sProbeer de zinnen te verkorten%2$s."
       ],
       "%1$sSentence length%2$s: Great!": ["%1$sZinslengte%2$s: Uitstekend!"],
-      "%1$sSEO title width%2$s: Good job!": [
-        "%1$sSEO-titelbreedte%2$s: Goed gedaan!"
-      ],
+      "%1$sSEO title width%2$s: Good job!": ["%1$sSEO-titelbreedte%2$s: Goed gedaan!"],
       "%1$sSEO title width%3$s: %2$sPlease create an SEO title%3$s.": [
         "%1$sSEO-titelbreedte%3$s: %2$sMaak een SEO-titel aan%3$s."
       ],
@@ -255,9 +245,7 @@
         "%1$sSubkopverdeling%2$s: %3$d sectie van je tekst is langer dan het aanbevolen aantal woorden (%4$d) en wordt niet gescheiden door subkoppen. %5$sVoeg subkoppen toe om de leesbaarheid te verbeteren%2$s.",
         "%1$sSubkopverdeling%2$s: %3$d secties van je tekst zijn langer dan het aanbevolen aantal woorden (%4$d) en worden niet gescheiden door subkoppen. %5$sVoeg subkoppen toe om de leesbaarheid te verbeteren%2$s."
       ],
-      "%1$sSubheading distribution%2$s: Great job!": [
-        "%1$sSubkopverdeling%2$s: Uitstekend!"
-      ],
+      "%1$sSubheading distribution%2$s: Great job!": ["%1$sSubkopverdeling%2$s: Uitstekend!"],
       "%1$sSubheading distribution%2$s: The beginning of your text is longer than %4$d character and is not separated by any subheadings. %3$sAdd subheadings to improve readability.%2$s": [
         "%1$sSubkopverdeling%2$s: Het begin van je tekst is langer dan %4$d teken en wordt niet gescheiden door subkoppen. %3$sVoeg subkoppen toe om de leesbaarheid te verbeteren.%2$s",
         "%1$sSubkopverdeling%2$s: Het begin van je tekst is langer dan %4$d tekens en wordt niet gescheiden door subkoppen. %3$sVoeg subkoppen toe om de leesbaarheid te verbeteren.%2$s"
@@ -281,9 +269,7 @@
       "%1$sTransition words%2$s: Only %3$s of the sentences contain transition words, which is not enough. %4$sUse more of them%2$s.": [
         "%1$sSignaalwoorden%2$s: Slechts %3$s van de zinnen bevat signaalwoorden, wat niet genoeg is. %4$sGebruik er meer%2$s."
       ],
-      "%1$sTransition words%2$s: Well done!": [
-        "%1$sSignaalwoorden%2$s: Goed gedaan!"
-      ],
+      "%1$sTransition words%2$s: Well done!": ["%1$sSignaalwoorden%2$s: Goed gedaan!"],
       "%1$sTransition words%2$s: You are not using any transition words, but your text is short enough and probably doesn't need them.": [
         "%1$sSignaalwoorden%2$s: Je gebruikt geen signaalwoorden, maar je tekst is kort genoeg en heeft ze waarschijnlijk niet nodig."
       ],
