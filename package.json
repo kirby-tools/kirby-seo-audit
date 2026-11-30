@@ -14,7 +14,8 @@
     "prepare:messages": "node scripts/extract-translations.mjs && npx po2json messages.pot messages.json --format jed1.x --domain wordpress-seo && sed -i '' 's/\"wordpress-seo\\\\u0004/\"/g' messages.json",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier \"src/panel/**\" \"tests/panel/**\" --write",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "test": "vitest",
     "test:types": "vue-tsc --noEmit",
     "release": "pnpm run build && pnpm run build:assets && bumpp --all --execute \"node scripts/pre-release.mjs\" && composer update"
@@ -35,7 +36,7 @@
     "kirbyup": "^4.0.0",
     "kirbyuse": "^2.0.0",
     "ohash": "^2.0.12",
-    "prettier": "^3.10.1",
+    "oxfmt": "^0.80.0",
     "throttleit": "^3.0.0",
     "tinyexec": "^1.4.0",
     "tinyglobby": "^0.2.17",
