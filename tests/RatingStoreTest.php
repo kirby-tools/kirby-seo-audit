@@ -33,6 +33,13 @@ final class RatingStoreTest extends ApiRouteTestCase
             ]
         ]
     ];
+    private const MULTILANG_APP_PROPS = [
+        ...self::APP_PROPS,
+        'languages' => [
+            ['code' => 'en', 'name' => 'English', 'default' => true],
+            ['code' => 'de', 'name' => 'Deutsch']
+        ]
+    ];
 
     #[Test]
     public function read_returns_unrated_for_an_unanalyzed_page(): void
@@ -121,13 +128,7 @@ final class RatingStoreTest extends ApiRouteTestCase
     #[Test]
     public function write_keeps_a_rating_per_language(): void
     {
-        $app = self::bootApp([
-            ...self::APP_PROPS,
-            'languages' => [
-                ['code' => 'en', 'name' => 'English', 'default' => true],
-                ['code' => 'de', 'name' => 'Deutsch']
-            ]
-        ]);
+        $app = self::bootApp(self::MULTILANG_APP_PROPS);
         $store = new RatingStore($app);
         $page = $app->page('test');
 
@@ -240,13 +241,7 @@ final class RatingStoreTest extends ApiRouteTestCase
     #[Test]
     public function a_rating_of_unsaved_changes_stays_fresh_when_the_default_language_is_edited(): void
     {
-        $app = self::bootApp([
-            ...self::APP_PROPS,
-            'languages' => [
-                ['code' => 'en', 'name' => 'English', 'default' => true],
-                ['code' => 'de', 'name' => 'Deutsch']
-            ]
-        ]);
+        $app = self::bootApp(self::MULTILANG_APP_PROPS);
         $store = new RatingStore($app);
         $page = Page::create(['slug' => 'temp', 'template' => 'default']);
         $changes = $page->version('changes');
@@ -289,13 +284,7 @@ final class RatingStoreTest extends ApiRouteTestCase
     #[Test]
     public function remove_drops_the_ratings_of_every_language(): void
     {
-        $app = self::bootApp([
-            ...self::APP_PROPS,
-            'languages' => [
-                ['code' => 'en', 'name' => 'English', 'default' => true],
-                ['code' => 'de', 'name' => 'Deutsch']
-            ]
-        ]);
+        $app = self::bootApp(self::MULTILANG_APP_PROPS);
         $store = new RatingStore($app);
         $page = $app->page('test');
 
