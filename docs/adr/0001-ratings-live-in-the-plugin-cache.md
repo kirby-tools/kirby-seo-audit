@@ -4,7 +4,7 @@ A rating has to outlive the Panel session and be readable in templates and bluep
 
 ## Consequences
 
-- A cache miss reads as "unrated". Clearing the cache drops every rating, and each page gets its rating back only when someone analyzes it again, or publishes it with `auto: publish` on.
+- A cache miss reads as "unrated". Clearing the cache drops every rating, and each page gets its rating back only when someone analyzes it again, or publishes it while `analyzeOn` is `publish`.
 - A site that disables the plugin cache gets Kirby's null cache: every write succeeds, every read is unrated, and nothing reports it.
 - Without UUIDs the key is the page ID, so moving or renaming a page orphans its rating.
 - The cache key carries a version prefix. Bumping it discards every rating at once and leaves the old entries in the cache, since nothing expires them.
