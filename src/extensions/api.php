@@ -9,10 +9,22 @@ use JohannSchopplich\SeoAudit\RatingStore;
 use JohannSchopplich\SeoAudit\ViewButtonOptions;
 use Kirby\Cms\App;
 use Kirby\Cms\Find;
+use Kirby\Cms\ModelWithContent;
 use Kirby\Cms\Page;
 use Kirby\Cms\Site;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\PermissionException;
+
+// `Find::parent` enforces the model's own access permissions.
+$requireModel = function (App $kirby): ModelWithContent {
+    $path = $kirby->request()->get('path');
+
+    if (!is_string($path) || $path === '') {
+        throw new InvalidArgumentException('Missing model path');
+    }
+
+    return Find::parent($path);
+};
 
 return [
     'routes' => fn (App $kirby) => [
@@ -41,32 +53,16 @@ return [
         [
             'pattern' => '__seo-audit__/button-options',
             'method' => 'GET',
-            'action' => function () use ($kirby) {
-                $path = $kirby->request()->get('path');
-
-                if (!is_string($path) || $path === '') {
-                    throw new InvalidArgumentException('Missing model path');
-                }
-
-                // `Find::parent` enforces the model's own access permissions.
-                return ViewButtonOptions::resolve(Find::parent($path));
-            }
+            'action' => fn () => ViewButtonOptions::resolve($requireModel($kirby))
         ],
         [
             'pattern' => '__seo-audit__/preview-url',
             'method' => 'GET',
-            'action' => function () use ($kirby) {
-                $request = $kirby->request();
-                $path = $request->get('path');
-
-                if (!is_string($path) || $path === '') {
-                    throw new InvalidArgumentException('Missing model path');
-                }
-
-                $version = $request->get('version', 'latest');
+            'action' => function () use ($kirby, $requireModel) {
+                $version = $kirby->request()->get('version', 'latest');
 
                 return PreviewTarget::resolve(
-                    Find::parent($path),
+                    $requireModel($kirby),
                     is_string($version) ? $version : 'latest'
                 );
             }
@@ -74,14 +70,8 @@ return [
         [
             'pattern' => '__seo-audit__/rating',
             'method' => 'GET',
-            'action' => function () use ($kirby) {
-                $path = $kirby->request()->get('path');
-
-                if (!is_string($path) || $path === '') {
-                    throw new InvalidArgumentException('Missing model path');
-                }
-
-                $model = Find::parent($path);
+            'action' => function () use ($kirby, $requireModel) {
+                $model = $requireModel($kirby);
 
                 // A file has no rating, and its view must not fail on the read.
                 if (!$model instanceof Page && !$model instanceof Site) {
@@ -94,15 +84,9 @@ return [
         [
             'pattern' => '__seo-audit__/rating',
             'method' => 'POST',
-            'action' => function () use ($kirby) {
+            'action' => function () use ($kirby, $requireModel) {
                 $request = $kirby->request();
-                $path = $request->get('path');
-
-                if (!is_string($path) || $path === '') {
-                    throw new InvalidArgumentException('Missing model path');
-                }
-
-                $model = Find::parent($path);
+                $model = $requireModel($kirby);
 
                 if (!$model instanceof Page && !$model instanceof Site) {
                     throw new InvalidArgumentException('Model has no rating: ' . $model::class);
