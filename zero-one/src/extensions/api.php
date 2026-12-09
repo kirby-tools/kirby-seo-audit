@@ -104,13 +104,12 @@ return [
                     throw new PermissionException('You are not allowed to store a rating for this model');
                 }
 
-                return (new RatingStore($kirby))->write(
-                    model: $model,
-                    seo: $request->get('seo'),
-                    readability: $request->get('readability'),
-                    counts: $request->get('counts'),
-                    version: $request->get('version', 'latest')
-                )->toArray();
+                return (new RatingStore($kirby))->write($model, [
+                    'seo' => $request->get('seo'),
+                    'readability' => $request->get('readability'),
+                    'counts' => $request->get('counts'),
+                    'version' => $request->get('version', 'latest')
+                ])->toArray();
             }
         ],
         [

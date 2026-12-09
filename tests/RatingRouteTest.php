@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\Test;
 #[PreserveGlobalState(false)]
 final class RatingRouteTest extends ApiRouteTestCase
 {
-    private const OUTCOME = [
+    private const RECORD = [
         'seo' => 'good',
         'readability' => 'bad',
         'counts' => ['good' => 4, 'ok' => 0, 'bad' => 1],
@@ -83,11 +83,11 @@ final class RatingRouteTest extends ApiRouteTestCase
     #[Test]
     public function post_stores_and_returns_the_rating(): void
     {
-        $rating = $this->post(['path' => 'pages/test', ...self::OUTCOME]);
+        $rating = $this->post(['path' => 'pages/test', ...self::RECORD]);
 
         $this->assertSame('good', $rating['seo']);
         $this->assertSame('bad', $rating['readability']);
-        $this->assertSame(self::OUTCOME['counts'], $rating['counts']);
+        $this->assertSame(self::RECORD['counts'], $rating['counts']);
         $this->assertSame('latest', $rating['version']);
         $this->assertEqualsWithDelta(time(), $rating['timestamp'], 2);
         $this->assertFalse($rating['isStale']);
@@ -98,7 +98,7 @@ final class RatingRouteTest extends ApiRouteTestCase
     #[Test]
     public function post_stores_the_site_rating(): void
     {
-        $rating = $this->post(['path' => 'site', ...self::OUTCOME]);
+        $rating = $this->post(['path' => 'site', ...self::RECORD]);
 
         $this->assertSame('good', $rating['seo']);
     }
@@ -115,7 +115,7 @@ final class RatingRouteTest extends ApiRouteTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Model has no rating');
 
-        $this->post(['path' => 'site/files/image.jpg', ...self::OUTCOME]);
+        $this->post(['path' => 'site/files/image.jpg', ...self::RECORD]);
     }
 
     #[Test]
@@ -123,7 +123,7 @@ final class RatingRouteTest extends ApiRouteTestCase
     {
         $this->expectException(PermissionException::class);
 
-        $this->post(['path' => 'pages/test', ...self::OUTCOME], user: 'reviewer@example.com');
+        $this->post(['path' => 'pages/test', ...self::RECORD], user: 'reviewer@example.com');
     }
 
     #[Test]
@@ -137,7 +137,7 @@ final class RatingRouteTest extends ApiRouteTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        $this->post(['path' => 'pages/test', ...self::OUTCOME, 'seo' => 'great']);
+        $this->post(['path' => 'pages/test', ...self::RECORD, 'seo' => 'great']);
     }
 
     #[Test]

@@ -13,7 +13,12 @@ use PHPUnit\Framework\Attributes\Test;
 #[PreserveGlobalState(false)]
 final class RatingModelTest extends ApiRouteTestCase
 {
-    private const COUNTS = ['good' => 1, 'ok' => 1, 'bad' => 1];
+    private const RECORD = [
+        'seo' => 'good',
+        'readability' => 'good',
+        'counts' => ['good' => 1, 'ok' => 1, 'bad' => 1],
+        'version' => 'latest'
+    ];
     private const APP_PROPS = [
         'site' => [
             'children' => [
@@ -28,7 +33,7 @@ final class RatingModelTest extends ApiRouteTestCase
     public function page_seo_audit_rating_returns_the_stored_rating(): void
     {
         $app = self::bootApp(self::APP_PROPS);
-        (new RatingStore($app))->write($app->page('a'), 'ok', 'good', self::COUNTS, 'latest');
+        (new RatingStore($app))->write($app->page('a'), [...self::RECORD, 'seo' => 'ok']);
 
         $rating = $app->page('a')->seoAuditRating();
 
@@ -42,7 +47,7 @@ final class RatingModelTest extends ApiRouteTestCase
     public function site_seo_audit_rating_returns_the_stored_rating(): void
     {
         $app = self::bootApp(self::APP_PROPS);
-        (new RatingStore($app))->write($app->site(), 'good', 'good', self::COUNTS, 'latest');
+        (new RatingStore($app))->write($app->site(), self::RECORD);
 
         $this->assertSame('good', (string)$app->site()->seoAuditRating());
     }
@@ -52,8 +57,8 @@ final class RatingModelTest extends ApiRouteTestCase
     {
         $app = self::bootApp(self::APP_PROPS);
         $store = new RatingStore($app);
-        $store->write($app->page('a'), 'good', 'good', self::COUNTS, 'latest');
-        $store->write($app->page('b'), 'bad', 'ok', self::COUNTS, 'latest');
+        $store->write($app->page('a'), self::RECORD);
+        $store->write($app->page('b'), [...self::RECORD, 'seo' => 'bad', 'readability' => 'ok']);
 
         $sorted = $app->site()->children()->sortBy('seoAuditScore', 'asc');
 
@@ -65,7 +70,7 @@ final class RatingModelTest extends ApiRouteTestCase
     public function the_rating_reads_as_a_field_in_queries(): void
     {
         $app = self::bootApp(self::APP_PROPS);
-        (new RatingStore($app))->write($app->page('a'), 'good', 'bad', self::COUNTS, 'latest');
+        (new RatingStore($app))->write($app->page('a'), [...self::RECORD, 'readability' => 'bad']);
 
         $this->assertSame('bad', $app->page('a')->toString('{{ page.seoAuditRating }}'));
         $this->assertSame('', $app->page('b')->toString('{{ page.seoAuditRating }}'));
@@ -78,7 +83,7 @@ final class RatingModelTest extends ApiRouteTestCase
         $store = new RatingStore($app);
         $page = Page::create(['slug' => 'temp', 'template' => 'default']);
 
-        $store->write($page, 'good', 'good', self::COUNTS, 'latest');
+        $store->write($page, self::RECORD);
         $this->assertTrue($store->read($page)->isRated());
 
         $page->delete();

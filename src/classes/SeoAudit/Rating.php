@@ -52,8 +52,10 @@ final class Rating implements Stringable
      * @return array<string, mixed>
      * @throws InvalidArgumentException When a light, count, or version is not one the plugin knows
      */
-    public static function toRecord(mixed $seo, mixed $readability, mixed $counts, mixed $version, int $timestamp): array
+    public static function toRecord(array $record, int $timestamp): array
     {
+        ['seo' => $seo, 'readability' => $readability, 'counts' => $counts, 'version' => $version] = $record;
+
         foreach (['seo' => $seo, 'readability' => $readability] as $category => $light) {
             if ($light !== null && !in_array($light, [...self::RATINGS, 'none'], true)) {
                 throw new InvalidArgumentException('Invalid ' . $category . ' rating: ' . var_export($light, true));

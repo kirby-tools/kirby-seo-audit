@@ -14,6 +14,12 @@ use PHPUnit\Framework\Attributes\Test;
 final class RatingStoreTest extends ApiRouteTestCase
 {
     private const COUNTS = ['good' => 5, 'ok' => 1, 'bad' => 2];
+    private const RECORD = [
+        'seo' => 'good',
+        'readability' => 'good',
+        'counts' => self::COUNTS,
+        'version' => 'latest'
+    ];
     private const APP_PROPS = [
         'site' => [
             'content' => ['title' => 'Site'],
@@ -48,7 +54,7 @@ final class RatingStoreTest extends ApiRouteTestCase
         $store = new RatingStore($app);
         $page = $app->page('test');
 
-        $writtenRating = $store->write($page, 'good', 'ok', self::COUNTS, 'changes');
+        $writtenRating = $store->write($page, [...self::RECORD, 'readability' => 'ok', 'version' => 'changes']);
         $readRating = $store->read($page);
 
         $this->assertSame($writtenRating->toArray(), $readRating->toArray());
@@ -68,8 +74,8 @@ final class RatingStoreTest extends ApiRouteTestCase
         $store = new RatingStore($app);
         $page = $app->page('test');
 
-        $this->assertSame('bad', (string)$store->write($page, 'good', 'bad', self::COUNTS, 'latest'));
-        $this->assertSame('good', (string)$store->write($page, 'good', 'good', self::COUNTS, 'latest'));
+        $this->assertSame('bad', (string)$store->write($page, [...self::RECORD, 'readability' => 'bad']));
+        $this->assertSame('good', (string)$store->write($page, self::RECORD));
     }
 
     #[Test]
@@ -80,9 +86,9 @@ final class RatingStoreTest extends ApiRouteTestCase
         $page = $app->page('test');
 
         $this->assertSame(0, $store->read($page)->score());
-        $this->assertSame(1, $store->write($page, 'bad', 'good', self::COUNTS, 'latest')->score());
-        $this->assertSame(2, $store->write($page, 'ok', 'good', self::COUNTS, 'latest')->score());
-        $this->assertSame(3, $store->write($page, 'good', 'good', self::COUNTS, 'latest')->score());
+        $this->assertSame(1, $store->write($page, [...self::RECORD, 'seo' => 'bad'])->score());
+        $this->assertSame(2, $store->write($page, [...self::RECORD, 'seo' => 'ok'])->score());
+        $this->assertSame(3, $store->write($page, self::RECORD)->score());
     }
 
     #[Test]
@@ -93,7 +99,7 @@ final class RatingStoreTest extends ApiRouteTestCase
         $page = $app->page('test');
 
         // A page without a keyphrase has no SEO light, only readability.
-        $rating = $store->write($page, 'none', 'good', self::COUNTS, 'latest');
+        $rating = $store->write($page, [...self::RECORD, 'seo' => 'none']);
 
         $this->assertSame('good', (string)$rating);
         $this->assertSame('none', $rating->seo());
@@ -105,7 +111,7 @@ final class RatingStoreTest extends ApiRouteTestCase
         $app = self::bootApp(self::APP_PROPS);
         $store = new RatingStore($app);
 
-        $store->write($app->site(), 'bad', 'bad', self::COUNTS, 'latest');
+        $store->write($app->site(), [...self::RECORD, 'seo' => 'bad', 'readability' => 'bad']);
 
         $this->assertSame('bad', (string)$store->read($app->site()));
         $this->assertSame('', (string)$store->read($app->page('test')));
@@ -124,7 +130,7 @@ final class RatingStoreTest extends ApiRouteTestCase
         $store = new RatingStore($app);
         $page = $app->page('test');
 
-        $store->write($page, 'good', 'good', self::COUNTS, 'latest', 'de');
+        $store->write($page, self::RECORD, 'de');
 
         $this->assertSame('good', (string)$store->read($page, 'de'));
         $this->assertSame('', (string)$store->read($page, 'en'));
@@ -138,7 +144,7 @@ final class RatingStoreTest extends ApiRouteTestCase
         $store = new RatingStore($app);
         $page = Page::create(['slug' => 'temp', 'template' => 'default']);
 
-        $this->assertFalse($store->write($page, 'good', 'good', self::COUNTS, 'latest')->isStale());
+        $this->assertFalse($store->write($page, self::RECORD)->isStale());
 
         // A rating carries the second it was written, so within this test a
         // newer change to the content lies in the future.
@@ -154,7 +160,7 @@ final class RatingStoreTest extends ApiRouteTestCase
         $store = new RatingStore($app);
         $page = Page::create(['slug' => 'temp', 'template' => 'default']);
 
-        $rating = $store->write($page, 'good', 'good', self::COUNTS, 'latest');
+        $rating = $store->write($page, self::RECORD);
         touch($page->version('latest')->contentFile(), $rating->timestamp());
 
         $this->assertFalse($store->read($page)->isStale());
@@ -167,7 +173,7 @@ final class RatingStoreTest extends ApiRouteTestCase
         $store = new RatingStore($app);
         $page = Page::create(['slug' => 'temp', 'template' => 'default']);
 
-        $store->write($page, 'good', 'good', self::COUNTS, 'latest');
+        $store->write($page, self::RECORD);
 
         $this->assertSame('good', (string)$store->read($page->changeSlug('renamed')));
     }
@@ -182,7 +188,7 @@ final class RatingStoreTest extends ApiRouteTestCase
         $store = new RatingStore($app);
         $page = Page::create(['slug' => 'temp', 'template' => 'default']);
 
-        $store->write($page, 'good', 'good', self::COUNTS, 'latest');
+        $store->write($page, self::RECORD);
 
         $this->assertTrue($store->read($page)->isRated());
         $this->assertFalse($store->read($page->changeSlug('renamed'))->isRated());
@@ -201,8 +207,8 @@ final class RatingStoreTest extends ApiRouteTestCase
         $store = new RatingStore($app);
         $page = $app->page('test');
 
-        $store->write($page, 'good', 'good', self::COUNTS, 'latest', 'en');
-        $store->write($page, 'bad', 'bad', self::COUNTS, 'latest', 'de');
+        $store->write($page, self::RECORD, 'en');
+        $store->write($page, [...self::RECORD, 'seo' => 'bad', 'readability' => 'bad'], 'de');
         $store->remove($page);
 
         $this->assertFalse($store->read($page, 'en')->isRated());
@@ -217,7 +223,7 @@ final class RatingStoreTest extends ApiRouteTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid seo rating');
 
-        (new RatingStore($app))->write($app->page('test'), 'great', 'good', self::COUNTS, 'latest');
+        (new RatingStore($app))->write($app->page('test'), [...self::RECORD, 'seo' => 'great']);
     }
 
     #[Test]
@@ -228,7 +234,7 @@ final class RatingStoreTest extends ApiRouteTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid rating count for bad');
 
-        (new RatingStore($app))->write($app->page('test'), 'good', 'good', ['good' => 1, 'ok' => 0, 'bad' => '2'], 'latest');
+        (new RatingStore($app))->write($app->page('test'), [...self::RECORD, 'counts' => ['good' => 1, 'ok' => 0, 'bad' => '2']]);
     }
 
     #[Test]
@@ -239,6 +245,6 @@ final class RatingStoreTest extends ApiRouteTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Unknown content version');
 
-        (new RatingStore($app))->write($app->page('test'), 'good', 'good', self::COUNTS, 'draft');
+        (new RatingStore($app))->write($app->page('test'), [...self::RECORD, 'version' => 'draft']);
     }
 }

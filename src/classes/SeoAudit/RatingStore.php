@@ -36,18 +36,13 @@ final class RatingStore
     }
 
     /**
+     * @param array{seo: mixed, readability: mixed, counts: mixed, version: mixed} $record
      * @throws \Kirby\Exception\InvalidArgumentException When the record is malformed
      */
-    public function write(
-        Page|Site $model,
-        mixed $seo,
-        mixed $readability,
-        mixed $counts,
-        mixed $version,
-        string|null $languageCode = null
-    ): Rating {
+    public function write(Page|Site $model, array $record, string|null $languageCode = null): Rating
+    {
         $languageCode = $this->languageCode($languageCode);
-        $record = Rating::toRecord($seo, $readability, $counts, $version, time());
+        $record = Rating::toRecord($record, time());
 
         $this->cache()->set($this->key(self::modelKey($model), $languageCode), $record);
 
