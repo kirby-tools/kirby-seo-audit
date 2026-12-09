@@ -42,7 +42,7 @@ What an analysis leaves behind: one traffic light per category, how many results
 _Avoid_: audit result
 
 **Stale**:
-A rating older than the last change to the published content it describes.
+A rating older than the last change to its page's or site's published content, or a rating of unsaved changes that were edited further or no longer exist.
 _Avoid_: outdated, dirty
 
 **Keyphrase**:

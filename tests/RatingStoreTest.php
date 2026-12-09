@@ -53,6 +53,7 @@ final class RatingStoreTest extends ApiRouteTestCase
         $app = self::bootApp(self::APP_PROPS);
         $store = new RatingStore($app);
         $page = $app->page('test');
+        $page->version('changes')->save(['title' => 'Changed']);
 
         $writtenRating = $store->write($page, [...self::RECORD, 'readability' => 'ok', 'version' => 'changes']);
         $readRating = $store->read($page);
@@ -164,6 +165,97 @@ final class RatingStoreTest extends ApiRouteTestCase
         touch($page->version('latest')->contentFile(), $rating->timestamp());
 
         $this->assertFalse($store->read($page)->isStale());
+    }
+
+    #[Test]
+    public function a_rating_of_unsaved_changes_stays_fresh_when_their_lock_is_released(): void
+    {
+        $app = self::bootApp(self::APP_PROPS);
+        $store = new RatingStore($app);
+        $page = Page::create(['slug' => 'temp', 'template' => 'default']);
+        $changes = $page->version('changes');
+        $changes->save(['title' => 'Changed']);
+        $store->write($page, [...self::RECORD, 'version' => 'changes']);
+
+        $changes->unlock();
+
+        $this->assertFalse($store->read($page)->isStale());
+    }
+
+    #[Test]
+    public function a_rating_of_unsaved_changes_goes_stale_when_they_are_edited_afterwards(): void
+    {
+        $app = self::bootApp(self::APP_PROPS);
+        $store = new RatingStore($app);
+        $page = Page::create(['slug' => 'temp', 'template' => 'default']);
+        $changes = $page->version('changes');
+        $changes->save(['title' => 'Changed']);
+        $store->write($page, [...self::RECORD, 'version' => 'changes']);
+
+        $changes->save(['title' => 'Changed again']);
+
+        $this->assertTrue($store->read($page)->isStale());
+    }
+
+    #[Test]
+    public function a_rating_of_unsaved_changes_goes_stale_when_the_published_content_changes_afterwards(): void
+    {
+        $app = self::bootApp(self::APP_PROPS);
+        $store = new RatingStore($app);
+        $page = Page::create(['slug' => 'temp', 'template' => 'default']);
+        $page->version('changes')->save(['title' => 'Changed']);
+        $store->write($page, [...self::RECORD, 'version' => 'changes']);
+
+        touch($page->version('latest')->contentFile(), time() + 60);
+
+        $this->assertTrue($store->read($page)->isStale());
+    }
+
+    #[Test]
+    public function a_rating_of_unsaved_changes_goes_stale_when_they_are_discarded(): void
+    {
+        $app = self::bootApp(self::APP_PROPS);
+        $store = new RatingStore($app);
+        $page = Page::create(['slug' => 'temp', 'template' => 'default']);
+        $changes = $page->version('changes');
+        $changes->save(['title' => 'Changed']);
+        $store->write($page, [...self::RECORD, 'version' => 'changes']);
+
+        $changes->delete();
+
+        $this->assertTrue($store->read($page)->isStale());
+    }
+
+    #[Test]
+    public function a_rating_of_unsaved_changes_is_stale_when_none_exist(): void
+    {
+        $app = self::bootApp(self::APP_PROPS);
+        $store = new RatingStore($app);
+
+        $rating = $store->write($app->page('test'), [...self::RECORD, 'version' => 'changes']);
+
+        $this->assertTrue($rating->isStale());
+    }
+
+    #[Test]
+    public function a_rating_of_unsaved_changes_stays_fresh_when_the_default_language_is_edited(): void
+    {
+        $app = self::bootApp([
+            ...self::APP_PROPS,
+            'languages' => [
+                ['code' => 'en', 'name' => 'English', 'default' => true],
+                ['code' => 'de', 'name' => 'Deutsch']
+            ]
+        ]);
+        $store = new RatingStore($app);
+        $page = Page::create(['slug' => 'temp', 'template' => 'default']);
+        $changes = $page->version('changes');
+        $changes->save(['title' => 'Geändert'], 'de');
+        $store->write($page, [...self::RECORD, 'version' => 'changes'], 'de');
+
+        $changes->save(['title' => 'Changed'], 'en');
+
+        $this->assertFalse($store->read($page, 'de')->isStale());
     }
 
     #[Test]

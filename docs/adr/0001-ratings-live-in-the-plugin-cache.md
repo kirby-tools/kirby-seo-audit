@@ -8,5 +8,5 @@ A rating has to outlive the Panel session and be readable in templates and bluep
 - A site that disables the plugin cache gets Kirby's null cache: every write succeeds, every read is unrated, and nothing reports it.
 - Without UUIDs the key is the page ID, so moving or renaming a page orphans its rating.
 - The cache key carries a version prefix. Bumping it discards every rating at once and leaves the old entries in the cache, since nothing expires them.
-- Whether a rating is stale is derived on read from the published version's modification time, never stored.
+- Whether a rating is stale is derived on read, never stored: from the modification time of the published content, and for a rating of unsaved changes also from a fingerprint of those changes kept with the rating. Kirby fires no hook when changes are discarded, so nothing could drop the rating at that moment, and their modification time does not count, since Kirby rewrites their file whenever an editor's lock is released.
 - A deleted page drops its ratings through a hook, since nothing else ties the cache entry to the page.

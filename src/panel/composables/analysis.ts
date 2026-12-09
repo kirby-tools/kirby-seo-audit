@@ -171,12 +171,20 @@ export function useAnalysis({
     }
   }
 
+  function reloadFreshRatingOfChanges() {
+    if (rating.value?.version === 'changes' && !rating.value.isStale) {
+      loadRating()
+    }
+  }
+
   if (!__PLAYGROUND__) {
     // A view button survives the move to another model of the same kind, so
     // the model path is watched along with the language.
     watch(currentKey, () => loadRating(), { immediate: true })
 
     usePanelEvent('content.publish', onPublish)
+    usePanelEvent('content.save', reloadFreshRatingOfChanges)
+    usePanelEvent('content.discard', reloadFreshRatingOfChanges)
   }
 
   return {

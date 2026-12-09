@@ -325,6 +325,38 @@ describe('useAnalysis', () => {
     )
   })
 
+  it.each(['content.save', 'content.discard'])(
+    'reloads a fresh rating of unsaved changes on %s',
+    async (event) => {
+      ratingResponse = { ...storedRating, version: 'changes', isStale: false }
+      await loadAnalysis()
+      api.get.mockClear()
+
+      events.emit(event, { api: '/pages/about', language: 'de' })
+      await flushPromises()
+
+      expect(api.get).toHaveBeenCalledWith(
+        '__seo-audit__/rating',
+        { path: 'pages/about' },
+        { language: 'de', silent: true },
+      )
+    },
+  )
+
+  it.each<[string, Rating]>([
+    ['a rating of the published content', { ...storedRating, isStale: false }],
+    ['a stale rating of unsaved changes', { ...storedRating, version: 'changes', isStale: true }],
+  ])('keeps %s on content.save', async (_name, rating) => {
+    ratingResponse = rating
+    await loadAnalysis()
+    api.get.mockClear()
+
+    events.emit('content.save', { api: '/pages/about', language: 'de' })
+    await flushPromises()
+
+    expect(api.get).not.toHaveBeenCalled()
+  })
+
   it('runs once per publish for two participants on the same view and language', async () => {
     await loadAnalysis()
     await loadAnalysis()

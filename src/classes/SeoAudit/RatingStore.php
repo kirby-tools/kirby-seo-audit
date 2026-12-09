@@ -32,7 +32,7 @@ final class RatingStore
             return Rating::unrated();
         }
 
-        return Rating::fromRecord($record, $this->modified($model, $languageCode));
+        return Rating::fromRecord($record, $this->isStale($model, $record, $languageCode));
     }
 
     /**
@@ -42,11 +42,15 @@ final class RatingStore
     public function write(Page|Site $model, array $record, string|null $languageCode = null): Rating
     {
         $languageCode = $this->languageCode($languageCode);
-        $record = Rating::toRecord($record, time());
+        $record = Rating::toRecord(
+            $record,
+            time(),
+            $record['version'] === 'changes' ? $this->fingerprint($model, $languageCode) : null
+        );
 
         $this->cache()->set($this->key(self::modelKey($model), $languageCode), $record);
 
-        return Rating::fromRecord($record, $this->modified($model, $languageCode));
+        return Rating::fromRecord($record, $this->isStale($model, $record, $languageCode));
     }
 
     /**
@@ -99,16 +103,44 @@ final class RatingStore
         return $this->kirby->languages()->values(fn ($language) => $language->code());
     }
 
-    private function modified(Page|Site $model, string $languageCode): int|null
+    private function isStale(Page|Site $model, array $record, string $languageCode): bool
     {
-        if (!method_exists($model, 'version')) {
-            return null;
+        if ($record['version'] === 'changes') {
+            // Without a fingerprint, a rating would read fresh once no changes exist.
+            $fingerprint = $record['fingerprint'] ?? null;
+
+            if ($fingerprint === null || $fingerprint !== $this->fingerprint($model, $languageCode)) {
+                return true;
+            }
         }
 
         // The published version's own time, not the folder's: a site must not
         // go stale because any page changed.
-        return $model->version('latest')->modified(
-            $this->kirby->multilang() ? $languageCode : 'default'
-        );
+        $modified = $model->version('latest')->modified($this->contentLanguageCode($languageCode));
+
+        return $modified !== null && $modified > $record['timestamp'];
+    }
+
+    /**
+     * Identifies the unsaved changes by what they say; their modification
+     * time cannot, since releasing an editor's lock rewrites their file.
+     */
+    private function fingerprint(Page|Site $model, string $languageCode): string|null
+    {
+        $fields = $model->version('changes')->read($this->contentLanguageCode($languageCode));
+
+        if ($fields === null) {
+            return null;
+        }
+
+        // `lock` names who holds the changes, not what they say.
+        unset($fields['lock']);
+
+        return hash('xxh128', serialize($fields));
+    }
+
+    private function contentLanguageCode(string $languageCode): string
+    {
+        return $this->kirby->multilang() ? $languageCode : 'default';
     }
 }

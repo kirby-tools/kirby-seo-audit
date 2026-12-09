@@ -32,27 +32,26 @@ final class Rating implements Stringable
         return new self(null, null, ['good' => 0, 'ok' => 0, 'bad' => 0], null, null, false);
     }
 
-    public static function fromRecord(array $record, int|null $modified): self
+    public static function fromRecord(array $record, bool $isStale): self
     {
-        $timestamp = $record['timestamp'];
-
         return new self(
             $record['seo'],
             $record['readability'],
             $record['counts'],
             $record['version'],
-            $timestamp,
-            $modified !== null && $modified > $timestamp
+            $record['timestamp'],
+            $isStale
         );
     }
 
     /**
      * Validates what the Panel reports and shapes it into a record.
      *
+     * @param string|null $fingerprint Of the unsaved changes
      * @return array<string, mixed>
      * @throws InvalidArgumentException When a light, count, or version is not one the plugin knows
      */
-    public static function toRecord(array $record, int $timestamp): array
+    public static function toRecord(array $record, int $timestamp, string|null $fingerprint): array
     {
         ['seo' => $seo, 'readability' => $readability, 'counts' => $counts, 'version' => $version] = $record;
 
@@ -81,7 +80,8 @@ final class Rating implements Stringable
             'readability' => $readability,
             'counts' => array_intersect_key($counts, array_flip(self::RATINGS)),
             'version' => $version,
-            'timestamp' => $timestamp
+            'timestamp' => $timestamp,
+            'fingerprint' => $fingerprint
         ];
     }
 
