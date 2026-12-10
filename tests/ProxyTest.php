@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 use JohannSchopplich\SeoAudit\Proxy;
 use Kirby\Exception\InvalidArgumentException;
+use Kirby\Exception\NotFoundException;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Test;
@@ -78,6 +79,33 @@ final class ProxyTest extends ApiRouteTestCase
         $this->assertStringStartsWith('https://host.docker.internal:3000/test?', $url);
         $this->assertStringContainsString('_token=', $url);
         $this->assertStringContainsString('_version=changes', $url);
+    }
+
+    #[Test]
+    public function resolve_target_hides_a_page_the_user_cannot_access(): void
+    {
+        $kirby = self::bootApp([
+            ...self::APP_PROPS,
+            'users' => [
+                ['id' => 'editor', 'email' => 'editor@example.com', 'role' => 'editor']
+            ],
+            'roles' => [
+                [
+                    'name' => 'editor',
+                    'title' => 'Editor',
+                    'permissions' => ['pages' => ['access' => false]]
+                ]
+            ],
+            'request' => [
+                'method' => 'POST',
+                'body' => ['path' => 'pages/test']
+            ]
+        ]);
+        $kirby->impersonate('editor@example.com');
+
+        $this->expectException(NotFoundException::class);
+
+        (new Proxy($kirby))->resolveTarget();
     }
 
     #[Test]
