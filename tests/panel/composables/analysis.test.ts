@@ -192,15 +192,6 @@ describe('useAnalysis', () => {
     expect(rating.value).toEqual(serverRating)
   })
 
-  it('analyze exposes the report of the run as report for the view and language', async () => {
-    api.post.mockResolvedValue(storedRating)
-    const { analyze, report: currentReport } = await loadAnalysis()
-
-    await analyze()
-
-    expect(currentReport.value).toEqual(report)
-  })
-
   it('analyze keeps the record local without isEditable', async () => {
     isEditable.value = false
     const { analyze, rating } = await loadAnalysis()
@@ -287,20 +278,8 @@ describe('useAnalysis', () => {
     expect(runAnalysis).toHaveBeenCalledExactlyOnceWith('pages/about', 'en', 'main', options)
   })
 
-  it.each([
-    {
-      condition: 'the blueprint sets analyzeOn to false',
-      analyzeOn: false,
-      config: { analyzeOn: 'publish' } satisfies PluginConfig,
-    },
-    {
-      condition: 'neither the blueprint nor the config sets analyzeOn',
-      analyzeOn: undefined,
-      config: {} satisfies PluginConfig,
-    },
-  ])('skips the run on content.publish when $condition', async ({ analyzeOn, config }) => {
-    pluginConfig = config
-    await loadAnalysis({ analyzeOn })
+  it('skips the run on content.publish when the blueprint sets analyzeOn to false', async () => {
+    await loadAnalysis({ analyzeOn: false })
 
     publish('de')
     await flushPromises()

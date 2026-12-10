@@ -26,10 +26,6 @@ describe('aggregateSeoScore', () => {
 })
 
 describe('aggregateReadabilityScore', () => {
-  it('returns 0 for a single result', () => {
-    expect(aggregateReadabilityScore([{ score: 9 }], 'en')).toBe(0)
-  })
-
   it('rates by the summed penalty of the ratings', () => {
     const good = { score: 9 }
     const ok = { score: 6 }

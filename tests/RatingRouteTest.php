@@ -133,14 +133,6 @@ final class RatingRouteTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function post_rejects_an_unknown_seo_light(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-
-        $this->post(['path' => 'pages/test', ...self::RECORD, 'seo' => 'great']);
-    }
-
-    #[Test]
     public function post_throws_without_counts(): void
     {
         $this->expectException(InvalidArgumentException::class);

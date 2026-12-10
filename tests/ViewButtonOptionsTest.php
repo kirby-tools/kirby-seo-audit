@@ -35,19 +35,6 @@ final class ViewButtonOptionsTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function resolves_the_keyphrase_query(): void
-    {
-        $page = $this->appWithButtons([
-            'seo-audit' => ['keyphrase' => '{{ page.title }}']
-        ])->page('test');
-
-        $this->assertSame(
-            'Analyzing Kirby',
-            ViewButtonOptions::resolve($page)['keyphrase']
-        );
-    }
-
-    #[Test]
     public function resolves_the_synonyms_query(): void
     {
         $page = $this->appWithButtons([

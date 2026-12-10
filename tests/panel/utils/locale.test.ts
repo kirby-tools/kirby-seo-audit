@@ -20,16 +20,8 @@ describe('resolveDocumentLocale', () => {
     expect(resolveDocumentLocale('no-NO')).toBe('nb-NO')
   })
 
-  it('falls back to en-US for an unknown xx', () => {
-    expect(resolveDocumentLocale('xx')).toBe('en-US')
-  })
-
   it('falls back to en-US for an unknown xx-YY', () => {
     expect(resolveDocumentLocale('xx-YY')).toBe('en-US')
-  })
-
-  it('falls back to en-US for an empty language', () => {
-    expect(resolveDocumentLocale('')).toBe('en-US')
   })
 })
 

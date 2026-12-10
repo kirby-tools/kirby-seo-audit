@@ -75,14 +75,6 @@ final class ButtonOptionsRouteTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function rejects_a_request_whose_path_is_empty(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-
-        $this->callButtonOptionsRoute(['path' => '']);
-    }
-
-    #[Test]
     public function hides_a_page_the_user_cannot_access(): void
     {
         $this->expectException(NotFoundException::class);

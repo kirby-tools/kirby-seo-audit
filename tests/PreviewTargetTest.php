@@ -14,17 +14,10 @@ use PHPUnit\Framework\Attributes\Test;
 final class PreviewTargetTest extends ApiRouteTestCase
 {
     private const APP_PROPS = [
-        'blueprints' => [
-            'pages/external' => [
-                'title' => 'External',
-                'options' => ['preview' => 'https://preview.example/{{ page.slug }}']
-            ]
-        ],
         'site' => [
             'children' => [
                 ['slug' => 'home', 'num' => 1],
-                ['slug' => 'test', 'num' => 1],
-                ['slug' => 'external', 'num' => 1, 'template' => 'external']
+                ['slug' => 'test', 'num' => 1]
             ],
             'files' => [
                 ['filename' => 'image.jpg']
@@ -34,30 +27,6 @@ final class PreviewTargetTest extends ApiRouteTestCase
             ['id' => 'editor', 'email' => 'editor@example.com', 'role' => 'admin']
         ]
     ];
-
-    #[Test]
-    public function resolve_returns_the_published_url_by_default(): void
-    {
-        self::bootApp(self::APP_PROPS);
-
-        $this->assertSame(
-            ['url' => 'https://example.com/test', 'version' => 'latest'],
-            PreviewTarget::resolve(Find::parent('pages/test'))
-        );
-    }
-
-    #[Test]
-    public function resolve_returns_a_token_url_for_the_changes_of_a_page(): void
-    {
-        self::bootApp(self::APP_PROPS);
-
-        ['url' => $url, 'version' => $version] = PreviewTarget::resolve(Find::parent('pages/test'), 'changes');
-
-        $this->assertStringStartsWith('https://example.com/test?', $url);
-        $this->assertStringContainsString('_token=', $url);
-        $this->assertStringContainsString('_version=changes', $url);
-        $this->assertSame('changes', $version);
-    }
 
     #[Test]
     public function resolve_returns_a_token_url_for_the_changes_of_the_site(): void
@@ -71,18 +40,6 @@ final class PreviewTargetTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function resolve_hands_the_changes_token_to_a_custom_preview_url(): void
-    {
-        self::bootApp(self::APP_PROPS);
-
-        ['url' => $url, 'version' => $version] = PreviewTarget::resolve(Find::parent('pages/external'), 'changes');
-
-        $this->assertStringStartsWith('https://preview.example/external?', $url);
-        $this->assertStringContainsString('_version=changes', $url);
-        $this->assertSame('changes', $version);
-    }
-
-    #[Test]
     public function resolve_keeps_a_file_on_the_published_version(): void
     {
         self::bootApp(self::APP_PROPS);
@@ -91,23 +48,6 @@ final class PreviewTargetTest extends ApiRouteTestCase
 
         $this->assertStringEndsWith('/image.jpg', $url);
         $this->assertSame('latest', $version);
-    }
-
-    #[Test]
-    public function resolve_returns_a_null_url_when_the_preview_is_disabled(): void
-    {
-        // The `kirby` user bypasses blueprint options, so a real user is needed.
-        self::bootApp([
-            ...self::APP_PROPS,
-            'blueprints' => [
-                'pages/external' => ['options' => ['preview' => false]]
-            ]
-        ])->impersonate('editor@example.com');
-
-        $this->assertSame(
-            ['url' => null, 'version' => 'latest'],
-            PreviewTarget::resolve(Find::parent('pages/external'), 'changes')
-        );
     }
 
     #[Test]

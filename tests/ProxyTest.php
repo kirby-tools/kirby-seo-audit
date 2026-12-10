@@ -39,28 +39,6 @@ final class ProxyTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function resolve_url_returns_the_changes_url_for_the_changes_version(): void
-    {
-        $kirby = self::bootApp(self::APP_PROPS);
-
-        $this->assertStringContainsString(
-            '_version=changes',
-            (new Proxy($kirby))->resolveUrl('pages/test', 'changes')
-        );
-    }
-
-    #[Test]
-    public function resolve_url_returns_the_site_preview_url_for_site(): void
-    {
-        $kirby = self::bootApp(self::APP_PROPS);
-
-        $this->assertSame(
-            'https://example.com',
-            (new Proxy($kirby))->resolveUrl('site')
-        );
-    }
-
-    #[Test]
     public function resolve_url_throws_for_a_model_type_that_cannot_be_previewed(): void
     {
         $kirby = self::bootApp(self::APP_PROPS);

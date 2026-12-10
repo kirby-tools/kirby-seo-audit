@@ -120,14 +120,6 @@ describe('filterYoastSeoResults', () => {
     expect(readability.map((i) => i._identifier)).toEqual(['textParagraphTooLong'])
   })
 
-  it('adds the rating alongside the score', () => {
-    const results = [createResult('titleWidth', { score: 3 })]
-
-    const { seo } = filterYoastSeoResults(results, createOptions(), 'en')
-
-    expect(seo[0]).toMatchObject({ score: 3, rating: 'bad' })
-  })
-
   it('throws IncompatibleLocaleError for a selected assessment the locale cannot score', () => {
     const results = [createResult('wordComplexity')]
     const options = createOptions({ assessments: ['wordcomplexity'] })

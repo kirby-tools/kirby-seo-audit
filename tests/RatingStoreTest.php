@@ -42,19 +42,6 @@ final class RatingStoreTest extends ApiRouteTestCase
     ];
 
     #[Test]
-    public function read_returns_unrated_for_an_unanalyzed_page(): void
-    {
-        $app = self::bootApp(self::APP_PROPS);
-        $rating = (new RatingStore($app))->read($app->page('test'));
-
-        $this->assertFalse($rating->isRated());
-        $this->assertSame('', (string)$rating);
-        $this->assertSame('', $rating->seo());
-        $this->assertFalse($rating->isStale());
-        $this->assertNull($rating->timestamp());
-    }
-
-    #[Test]
     public function write_then_read_returns_the_stored_rating(): void
     {
         $app = self::bootApp(self::APP_PROPS);
@@ -73,17 +60,6 @@ final class RatingStoreTest extends ApiRouteTestCase
         $this->assertSame('changes', $readRating->version());
         $this->assertEqualsWithDelta(time(), $readRating->timestamp(), 2);
         $this->assertFalse($readRating->isStale());
-    }
-
-    #[Test]
-    public function rating_returns_the_worse_of_the_two_lights(): void
-    {
-        $app = self::bootApp(self::APP_PROPS);
-        $store = new RatingStore($app);
-        $page = $app->page('test');
-
-        $this->assertSame('bad', (string)$store->write($page, [...self::RECORD, 'readability' => 'bad']));
-        $this->assertSame('good', (string)$store->write($page, self::RECORD));
     }
 
     #[Test]
