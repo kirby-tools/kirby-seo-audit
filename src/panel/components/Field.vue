@@ -150,6 +150,7 @@ async function analyzeAndNotify() {
         :dialog="licenseDialog"
         :license-status="licenseStatus"
         pricing-url="https://kirby.tools/seo-audit/buy"
+        variant="filled"
       />
     </template>
   </FieldBody>

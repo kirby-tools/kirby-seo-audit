@@ -65,6 +65,7 @@ const { licenseStatus, licenseDialog } = useLicenseStatus({
           :dialog="licenseDialog"
           :license-status="licenseStatus"
           pricing-url="https://kirby.tools/seo-audit/buy"
+          variant="filled"
         />
       </template>
     </ReportDialogBody>
