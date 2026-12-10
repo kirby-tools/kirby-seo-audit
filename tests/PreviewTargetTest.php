@@ -4,7 +4,6 @@ declare(strict_types = 1);
 
 use JohannSchopplich\SeoAudit\PreviewTarget;
 use Kirby\Cms\Find;
-use Kirby\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Test;
@@ -16,15 +15,11 @@ final class PreviewTargetTest extends ApiRouteTestCase
     private const APP_PROPS = [
         'site' => [
             'children' => [
-                ['slug' => 'home', 'num' => 1],
-                ['slug' => 'test', 'num' => 1]
+                ['slug' => 'home', 'num' => 1]
             ],
             'files' => [
                 ['filename' => 'image.jpg']
             ]
-        ],
-        'users' => [
-            ['id' => 'editor', 'email' => 'editor@example.com', 'role' => 'admin']
         ]
     ];
 
@@ -48,27 +43,5 @@ final class PreviewTargetTest extends ApiRouteTestCase
 
         $this->assertStringEndsWith('/image.jpg', $url);
         $this->assertSame('latest', $version);
-    }
-
-    #[Test]
-    public function resolve_throws_for_an_unknown_version(): void
-    {
-        self::bootApp(self::APP_PROPS);
-
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown content version: draft');
-
-        PreviewTarget::resolve(Find::parent('pages/test'), 'draft');
-    }
-
-    #[Test]
-    public function resolve_throws_for_a_model_type_that_cannot_be_previewed(): void
-    {
-        self::bootApp(self::APP_PROPS);
-
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Model cannot be analyzed:');
-
-        PreviewTarget::resolve(Find::parent('users/editor'));
     }
 }

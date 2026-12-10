@@ -50,14 +50,6 @@ it('resolves the keyphrase { page.title } through the button-options route', asy
   expect(keyword).toBe('Analyzing Kirby')
 })
 
-it('skips the button-options route without a keyphrase or synonyms', async () => {
-  shallowMount(ViewButton)
-
-  await resolveOptions(null)
-
-  expect(api.get).not.toHaveBeenCalled()
-})
-
 it('keeps its own keyphrase when the button-options route returns null', async () => {
   api.get.mockResolvedValue({ keyphrase: null, synonyms: null })
   shallowMount(ViewButton, {

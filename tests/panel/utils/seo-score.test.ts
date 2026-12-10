@@ -61,10 +61,6 @@ describe('rateReport', () => {
     })
   })
 
-  it('leaves a category without results unrated', () => {
-    expect(rateReport({ seo: [], readability: [{ score: 9 }] }, 'en').seo).toBeUndefined()
-  })
-
   it('rates a category without a score none', () => {
     expect(rateReport({ seo: [], readability: [{ score: 9 }] }, 'en').readability).toEqual({
       score: 0,

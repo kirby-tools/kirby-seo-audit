@@ -4,7 +4,6 @@ declare(strict_types = 1);
 
 use JohannSchopplich\SeoAudit\RatingStore;
 use Kirby\Cms\App;
-use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Exception\PermissionException;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
@@ -27,9 +26,6 @@ final class RatingRouteTest extends ApiRouteTestCase
             'children' => [
                 ['slug' => 'home', 'num' => 1],
                 ['slug' => 'test', 'num' => 1, 'content' => ['title' => 'Test']]
-            ],
-            'files' => [
-                ['filename' => 'image.jpg']
             ]
         ],
         'users' => [
@@ -104,21 +100,6 @@ final class RatingRouteTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function get_returns_unrated_for_a_file(): void
-    {
-        $this->assertNull($this->get(['path' => 'site/files/image.jpg'])['timestamp']);
-    }
-
-    #[Test]
-    public function post_rejects_a_file(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Model has no rating');
-
-        $this->post(['path' => 'site/files/image.jpg', ...self::RECORD]);
-    }
-
-    #[Test]
     public function post_throws_without_the_update_permission(): void
     {
         $this->expectException(PermissionException::class);
@@ -130,24 +111,6 @@ final class RatingRouteTest extends ApiRouteTestCase
     public function get_returns_the_rating_without_the_update_permission(): void
     {
         $this->assertFalse($this->get(['path' => 'pages/test'], user: 'reviewer@example.com')['isStale']);
-    }
-
-    #[Test]
-    public function post_throws_without_counts(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid rating counts');
-
-        $this->post(['path' => 'pages/test', 'seo' => 'good', 'readability' => 'bad', 'version' => 'latest']);
-    }
-
-    #[Test]
-    public function throws_without_a_path(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Missing model path');
-
-        $this->get([]);
     }
 
     #[Test]

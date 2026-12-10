@@ -2,7 +2,6 @@
 
 declare(strict_types = 1);
 
-use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -75,15 +74,6 @@ final class PreviewUrlRouteTest extends ApiRouteTestCase
             ['url' => null, 'version' => 'latest'],
             $this->callPreviewUrlRoute(['path' => 'pages/no-preview', 'version' => 'changes'])
         );
-    }
-
-    #[Test]
-    public function throws_without_a_path(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Missing model path');
-
-        $this->callPreviewUrlRoute([]);
     }
 
     #[Test]

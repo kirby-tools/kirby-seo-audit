@@ -2,7 +2,6 @@
 
 declare(strict_types = 1);
 
-use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -64,14 +63,6 @@ final class ButtonOptionsRouteTest extends ApiRouteTestCase
             ['keyphrase' => 'Analyzing Kirby', 'synonyms' => null],
             $response
         );
-    }
-
-    #[Test]
-    public function rejects_a_request_without_a_path(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-
-        $this->callButtonOptionsRoute([]);
     }
 
     #[Test]

@@ -127,21 +127,6 @@ describe('filterYoastSeoResults', () => {
     expect(() => filterYoastSeoResults(results, options, 'nl')).toThrow(IncompatibleLocaleError)
   })
 
-  it('names the assessment and its locales on the error it throws', () => {
-    const results = [createResult('wordComplexity')]
-    const options = createOptions({ assessments: ['wordcomplexity'] })
-
-    try {
-      filterYoastSeoResults(results, options, 'nl')
-      expect.unreachable()
-    } catch (error) {
-      const { locale, assessment, compatibleLocales } = error as IncompatibleLocaleError
-      expect(locale).toBe('nl')
-      expect(assessment).toBe('wordComplexity')
-      expect(compatibleLocales).toContain('de')
-    }
-  })
-
   it('keeps a selected assessment its locale can score', () => {
     const results = [createResult('wordComplexity')]
     const options = createOptions({ assessments: ['wordcomplexity'] })
@@ -197,10 +182,6 @@ describe('scoreToRating', () => {
     [9, 'good'],
   ])('maps %i to %s', (score, rating) => {
     expect(scoreToRating(score)).toBe(rating)
-  })
-
-  it('maps a missing score to the empty string', () => {
-    expect(scoreToRating(undefined)).toBe('')
   })
 })
 

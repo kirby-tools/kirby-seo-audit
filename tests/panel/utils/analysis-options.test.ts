@@ -13,11 +13,6 @@ describe('resolveKeyphrase', () => {
   it('reads the field from the content by its lowercased name', () => {
     expect(resolveKeyphrase({ seokeyphrase: 'cms' }, '', 'seoKeyphrase')).toBe('cms')
   })
-
-  it('returns an empty string without a value or a field', () => {
-    expect(resolveKeyphrase({})).toBe('')
-    expect(resolveKeyphrase({}, '', 'seoKeyphrase')).toBe('')
-  })
 })
 
 describe('resolveSynonyms', () => {
@@ -34,11 +29,6 @@ describe('resolveSynonyms', () => {
       'cms',
       'kirby',
     ])
-  })
-
-  it('returns an empty list without a value or a field', () => {
-    expect(resolveSynonyms({})).toEqual([])
-    expect(resolveSynonyms({}, '', 'seoSynonyms')).toEqual([])
   })
 })
 

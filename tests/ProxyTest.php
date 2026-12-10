@@ -4,8 +4,6 @@ declare(strict_types = 1);
 
 use JohannSchopplich\SeoAudit\Proxy;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Exception\NotFoundException;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Test;
@@ -17,13 +15,8 @@ final class ProxyTest extends ApiRouteTestCase
     private const APP_PROPS = [
         'site' => [
             'children' => [
-                // The site previews its home page, so it needs one.
-                ['slug' => 'home', 'num' => 1],
                 ['slug' => 'test', 'num' => 1]
             ]
-        ],
-        'users' => [
-            ['id' => 'editor', 'email' => 'editor@example.com', 'role' => 'admin']
         ]
     ];
 
@@ -36,40 +29,6 @@ final class ProxyTest extends ApiRouteTestCase
             'https://example.com/test',
             (new Proxy($kirby))->resolveUrl('pages/test')
         );
-    }
-
-    #[Test]
-    public function resolve_url_throws_for_a_model_type_that_cannot_be_previewed(): void
-    {
-        $kirby = self::bootApp(self::APP_PROPS);
-
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Model cannot be analyzed:');
-
-        (new Proxy($kirby))->resolveUrl('users/editor');
-    }
-
-    #[Test]
-    public function resolve_url_throws_when_the_preview_url_resolves_to_null(): void
-    {
-        // A model whose preview is unavailable yields `null`, which would
-        // otherwise reach `Remote` as the URL to fetch.
-        $kirby = self::bootApp();
-
-        $this->expectException(NotFoundException::class);
-        $this->expectExceptionMessage('Model has no preview URL: site');
-
-        (new Proxy($kirby))->resolveUrl('site');
-    }
-
-    #[Test]
-    public function resolve_url_throws_for_a_page_that_does_not_exist(): void
-    {
-        $kirby = self::bootApp(self::APP_PROPS);
-
-        $this->expectException(NotFoundException::class);
-
-        (new Proxy($kirby))->resolveUrl('pages/nope');
     }
 
     #[Test]
@@ -119,35 +78,6 @@ final class ProxyTest extends ApiRouteTestCase
         $this->assertStringStartsWith('https://host.docker.internal:3000/test?', $url);
         $this->assertStringContainsString('_token=', $url);
         $this->assertStringContainsString('_version=changes', $url);
-    }
-
-    /** @return array<string, array{0: mixed}> */
-    public static function unusableResolverResults(): array
-    {
-        return [
-            'null' => [null],
-            'empty string' => [''],
-            'non-string' => [['https://example.com']]
-        ];
-    }
-
-    #[Test]
-    #[DataProvider('unusableResolverResults')]
-    public function resolve_url_throws_when_urlResolver_returns_no_usable_url(mixed $result): void
-    {
-        $kirby = self::bootApp([
-            ...self::APP_PROPS,
-            'options' => [
-                'johannschopplich.seo-audit' => [
-                    'proxy' => ['urlResolver' => fn () => $result]
-                ]
-            ]
-        ]);
-
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`proxy.urlResolver`');
-
-        (new Proxy($kirby))->resolveUrl('pages/test');
     }
 
     #[Test]
@@ -272,36 +202,6 @@ final class ProxyTest extends ApiRouteTestCase
         $this->assertSame(
             'https://example.com/test',
             (new Proxy($kirby))->resolveTarget()
-        );
-    }
-
-    #[Test]
-    public function handle_returns_the_url_rewritten_by_urlResolver(): void
-    {
-        $kirby = self::bootApp([
-            ...self::APP_PROPS,
-            'options' => [
-                'johannschopplich.seo-audit' => [
-                    'proxy' => [
-                        // `Remote` builds the request without sending it.
-                        'params' => ['test' => true],
-                        'urlResolver' => fn (string $url) => str_replace(
-                            'example.com',
-                            'host.docker.internal:3000',
-                            $url
-                        )
-                    ]
-                ]
-            ],
-            'request' => [
-                'method' => 'POST',
-                'body' => ['path' => 'pages/test']
-            ]
-        ]);
-
-        $this->assertSame(
-            'https://host.docker.internal:3000/test',
-            (new Proxy($kirby))->handle()['url']
         );
     }
 

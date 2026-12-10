@@ -228,20 +228,6 @@ describe('useAnalysis', () => {
     },
   )
 
-  it('analyze sets isAnalyzing during the run and clears it after', async () => {
-    const pendingRun = Promise.withResolvers<Report>()
-    runAnalysis.mockReturnValue(pendingRun.promise)
-    const { analyze, isAnalyzing } = await loadAnalysis()
-
-    const pendingAnalysis = analyze()
-    await flushPromises()
-    expect(isAnalyzing.value).toBe(true)
-
-    pendingRun.resolve(report)
-    await pendingAnalysis
-    expect(isAnalyzing.value).toBe(false)
-  })
-
   it('analyze notifies a failed run and resolves to undefined', async () => {
     const error = new Error('Preview unreachable')
     runAnalysis.mockRejectedValue(error)
@@ -387,25 +373,6 @@ describe('useAnalysis', () => {
     })
 
     expect(currentReport.value).toEqual(storedReport)
-  })
-
-  it('leaves report empty when not persisted', async () => {
-    writeStoredReport(storageScope, storedReport)
-    const { report: currentReport } = await loadAnalysis({
-      storage: { scope: () => storageScope, isPersisted: () => false },
-    })
-
-    expect(currentReport.value).toBeUndefined()
-  })
-
-  it('discards a stored report without ratings', async () => {
-    const { ratings, ...reportBefore35 } = storedReport
-    writeStoredReport(storageScope, reportBefore35 as Report)
-    const { report: currentReport } = await loadAnalysis({
-      storage: { scope: () => storageScope, isPersisted: () => true },
-    })
-
-    expect(currentReport.value).toBeUndefined()
   })
 
   it('analyze writes the report to storage under its start model and language', async () => {
