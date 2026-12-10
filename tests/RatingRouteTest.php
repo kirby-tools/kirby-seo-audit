@@ -100,6 +100,28 @@ final class RatingRouteTest extends ApiRouteTestCase
     }
 
     #[Test]
+    public function post_stores_the_rating_under_the_language_of_the_x_language_header(): void
+    {
+        $app = self::bootApp([
+            ...self::APP_PROPS,
+            'languages' => [
+                ['code' => 'en', 'name' => 'English', 'default' => true],
+                ['code' => 'de', 'name' => 'Deutsch']
+            ],
+            'options' => ['api' => ['allowImpersonation' => true]],
+            'request' => ['method' => 'POST', 'body' => ['path' => 'pages/test', ...self::RECORD]]
+        ]);
+        $app->impersonate('admin@example.com');
+
+        // `Api::call()` applies the Panel's language header, which `callRoute()` skips.
+        $app->api()->call('__seo-audit__/rating', 'POST', ['headers' => ['x-language' => 'de']]);
+
+        $store = new RatingStore($app);
+        $this->assertSame('bad', (string)$store->read($app->page('test'), 'de'));
+        $this->assertSame('', (string)$store->read($app->page('test'), 'en'));
+    }
+
+    #[Test]
     public function post_throws_without_the_update_permission(): void
     {
         $this->expectException(PermissionException::class);
