@@ -8,6 +8,7 @@ import { PLUGIN_BUTTON_OPTIONS_API_ROUTE } from '../../../src/panel/constants'
 
 const api = { get: vi.fn() }
 let resolveOptions: (language: string | null) => Promise<AnalysisOptions>
+let analyzeOn: () => unknown
 
 vi.mock('kirbyuse', () => ({
   useContent: () => ({
@@ -21,8 +22,12 @@ vi.mock('kirbyuse', () => ({
 }))
 
 vi.mock('../../../src/panel/composables', () => ({
-  useAnalysis: (options: { resolveOptions: typeof resolveOptions }) => {
+  useAnalysis: (options: {
+    resolveOptions: typeof resolveOptions
+    analyzeOn: typeof analyzeOn
+  }) => {
     resolveOptions = options.resolveOptions
+    analyzeOn = options.analyzeOn
     return { analyze: vi.fn(), isAnalyzing: ref(false), rating: ref() }
   },
   usePluginContext: async () => ({ config: {} }),
@@ -59,4 +64,10 @@ it('keeps its own keyphrase when the button-options route returns null', async (
   const { keyword } = await resolveOptions(null)
 
   expect(keyword).toBe('Kirby CMS')
+})
+
+it('leaves an absent analyzeOn null instead of false', () => {
+  shallowMount(ViewButton)
+
+  expect(analyzeOn()).toBeNull()
 })

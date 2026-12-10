@@ -13,13 +13,18 @@ vi.mock('@kirby-tools/licensing/components', () => ({
   LicensingButtonGroup: {},
 }))
 
+let analyzeOn: () => unknown
+
 vi.mock('../../../src/panel/composables', () => ({
-  useAnalysis: () => ({
-    analyze: vi.fn(),
-    isAnalyzing: ref(false),
-    rating: ref(),
-    report: ref(),
-  }),
+  useAnalysis: (options: { analyzeOn: () => unknown }) => {
+    analyzeOn = options.analyzeOn
+    return {
+      analyze: vi.fn(),
+      isAnalyzing: ref(false),
+      rating: ref(),
+      report: ref(),
+    }
+  },
   useReportLabels: () => ({}),
   usePluginContext: async () => ({ config: {} }),
 }))
@@ -36,4 +41,17 @@ it('keeps disabled off k-field', () => {
   })
 
   expect(wrapper.attributes('disabled')).toBeUndefined()
+})
+
+it('leaves an absent analyzeOn null instead of false', () => {
+  shallowMount(Field, {
+    props: {
+      name: 'seo',
+      label: 'SEO Audit',
+      licenseStatus: 'active',
+      licenseDialog: '',
+    },
+  })
+
+  expect(analyzeOn()).toBeNull()
 })
