@@ -90,15 +90,21 @@ final class RatingStoreTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function write_keeps_the_site_rating_apart_from_the_pages(): void
+    public function keeps_the_site_rating_apart_from_a_page_with_the_id_site(): void
     {
-        $app = self::bootApp(self::APP_PROPS);
+        $app = self::bootApp([
+            'options' => ['content' => ['uuid' => false]],
+            'site' => ['children' => [['slug' => 'site', 'num' => 1]]]
+        ]);
         $store = new RatingStore($app);
 
         $store->write($app->site(), [...self::RECORD, 'seo' => 'bad', 'readability' => 'bad']);
 
+        $this->assertSame('', (string)$store->read($app->page('site')));
+
+        $store->remove($app->page('site'));
+
         $this->assertSame('bad', (string)$store->read($app->site()));
-        $this->assertSame('', (string)$store->read($app->page('test')));
     }
 
     #[Test]

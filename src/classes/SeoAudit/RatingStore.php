@@ -71,8 +71,9 @@ final class RatingStore
 
     private static function modelKey(Page|Site $model): string
     {
+        // The site's UUID URI, which no page ID or UUID can equal.
         if ($model instanceof Site) {
-            return 'site';
+            return 'site://';
         }
 
         return PageUuid::retrieveId($model) ?? $model->id();
