@@ -177,6 +177,7 @@ describe('useAnalysis', () => {
     const { analyze, rating } = await loadAnalysis()
 
     await analyze()
+    await flushPromises()
 
     expect(api.post).toHaveBeenCalledExactlyOnceWith(
       '__seo-audit__/rating',
@@ -190,6 +191,15 @@ describe('useAnalysis', () => {
       { language: 'de', silent: true },
     )
     expect(rating.value).toEqual(serverRating)
+  })
+
+  it('analyze resolves with the report and sets rating from it before the server answers the record', async () => {
+    api.post.mockReturnValue(Promise.withResolvers<Rating>().promise)
+    const { analyze, rating } = await loadAnalysis()
+
+    await expect(analyze()).resolves.toBe(report)
+
+    expect(rating.value).toMatchObject({ seo: 'ok' })
   })
 
   it('analyze keeps the record local without isEditable', async () => {

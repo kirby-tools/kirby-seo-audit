@@ -80,7 +80,7 @@ export function useAnalysis({
       }
 
       if (!__PLAYGROUND__) {
-        await storeRating(path, language, newReport)
+        storeRating(path, language, newReport)
       }
 
       // A run belongs to the language it started in.
@@ -96,27 +96,34 @@ export function useAnalysis({
    */
   async function storeRating(path: string, language: string | null, newReport: Report) {
     const record = toRatingRecord(newReport, newReport.version)
-    let response: Rating = {
+
+    setRecord(path, language, {
       ...record,
       timestamp: Math.floor(Date.now() / 1000),
       isStale: false,
-    }
+    })
 
-    if (isEditable.value) {
-      try {
-        response = await panel.api.post<Rating>(
+    if (!isEditable.value) return
+
+    try {
+      setRecord(
+        path,
+        language,
+        await panel.api.post<Rating>(
           PLUGIN_RATING_API_ROUTE,
           { path, ...record },
           { language, silent: true },
-        )
-      } catch (error) {
-        logger.error(error)
-      }
+        ),
+      )
+    } catch (error) {
+      logger.error(error)
     }
+  }
 
+  function setRecord(path: string, language: string | null, record: Rating) {
     records.value = {
       ...records.value,
-      [analysisKey(path, language)]: response,
+      [analysisKey(path, language)]: record,
     }
   }
 
@@ -138,9 +145,7 @@ export function useAnalysis({
 
     const request = panel.api
       .get<Rating>(PLUGIN_RATING_API_ROUTE, { path }, { language, silent: true })
-      .then((response) => {
-        records.value = { ...records.value, [key]: response }
-      })
+      .then((response) => setRecord(path, language, response))
       .catch((error) => logger.error(error))
       .finally(() => pendingLoads.delete(key))
 
