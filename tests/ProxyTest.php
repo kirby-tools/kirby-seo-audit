@@ -22,7 +22,7 @@ final class ProxyTest extends ApiRouteTestCase
     ];
 
     #[Test]
-    public function resolve_url_returns_the_preview_url_of_a_page_path(): void
+    public function resolveUrl_returns_the_preview_url_of_a_page_path(): void
     {
         $kirby = self::bootApp(self::APP_PROPS);
 
@@ -33,7 +33,7 @@ final class ProxyTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function resolve_url_applies_urlResolver(): void
+    public function resolveUrl_applies_urlResolver(): void
     {
         $kirby = self::bootApp([
             ...self::APP_PROPS,
@@ -57,7 +57,7 @@ final class ProxyTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function resolve_url_keeps_the_changes_token_through_the_url_resolver(): void
+    public function resolveUrl_keeps_the_changes_token_through_the_urlResolver(): void
     {
         $kirby = self::bootApp([
             ...self::APP_PROPS,
@@ -82,7 +82,7 @@ final class ProxyTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function resolve_target_hides_a_page_the_user_cannot_access(): void
+    public function resolveTarget_hides_a_page_the_user_cannot_access(): void
     {
         $kirby = self::bootApp([
             ...self::APP_PROPS,
@@ -109,7 +109,7 @@ final class ProxyTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function resolve_target_throws_for_a_request_that_carries_a_url_but_no_model_path(): void
+    public function resolveTarget_throws_for_a_request_that_carries_a_url_but_no_model_path(): void
     {
         // Honoring a request-supplied `url` would turn any Panel account into
         // an open proxy onto the server's network.
@@ -128,7 +128,7 @@ final class ProxyTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function resolve_target_returns_the_model_preview_url_when_the_request_also_carries_a_url(): void
+    public function resolveTarget_returns_the_model_preview_url_when_the_request_also_carries_a_url(): void
     {
         $kirby = self::bootApp([
             ...self::APP_PROPS,
@@ -148,7 +148,7 @@ final class ProxyTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function resolve_target_returns_the_changes_url_for_a_request_version_of_changes(): void
+    public function resolveTarget_returns_the_changes_url_for_a_request_version_of_changes(): void
     {
         $kirby = self::bootApp([
             ...self::APP_PROPS,
@@ -165,7 +165,7 @@ final class ProxyTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function resolve_target_returns_the_request_url_with_allowArbitraryUrls(): void
+    public function resolveTarget_returns_the_request_url_with_allowArbitraryUrls(): void
     {
         $kirby = self::bootApp([
             ...self::APP_PROPS,
@@ -187,7 +187,7 @@ final class ProxyTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function resolve_target_applies_urlResolver_to_a_request_url(): void
+    public function resolveTarget_applies_urlResolver_to_a_request_url(): void
     {
         $kirby = self::bootApp([
             ...self::APP_PROPS,
@@ -212,7 +212,7 @@ final class ProxyTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function resolve_target_falls_back_to_the_model_path_with_allowArbitraryUrls_but_no_request_url(): void
+    public function resolveTarget_falls_back_to_the_model_path_with_allowArbitraryUrls_but_no_request_url(): void
     {
         $kirby = self::bootApp([
             ...self::APP_PROPS,

@@ -30,7 +30,7 @@ final class RatingModelTest extends ApiRouteTestCase
     ];
 
     #[Test]
-    public function page_seo_audit_rating_returns_the_stored_rating(): void
+    public function page_seoAuditRating_returns_the_stored_rating(): void
     {
         $app = self::bootApp(self::APP_PROPS);
         (new RatingStore($app))->write($app->page('a'), [...self::RECORD, 'seo' => 'ok']);
@@ -44,7 +44,7 @@ final class RatingModelTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function site_seo_audit_rating_returns_the_stored_rating(): void
+    public function site_seoAuditRating_returns_the_stored_rating(): void
     {
         $app = self::bootApp(self::APP_PROPS);
         (new RatingStore($app))->write($app->site(), self::RECORD);
@@ -53,7 +53,7 @@ final class RatingModelTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function sort_by_seoauditscore_puts_unrated_and_bad_pages_first(): void
+    public function sortBy_seoAuditScore_puts_unrated_and_bad_pages_first(): void
     {
         $app = self::bootApp(self::APP_PROPS);
         $store = new RatingStore($app);
