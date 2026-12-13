@@ -100,7 +100,7 @@ final class RatingRouteTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function post_stores_the_rating_under_the_language_of_the_x_language_header(): void
+    public function post_stores_the_rating_under_the_language_of_the_X_Language_header(): void
     {
         $app = self::bootApp([
             ...self::APP_PROPS,
