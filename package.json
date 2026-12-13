@@ -35,7 +35,6 @@
     "kirby-types": "^2.0.0",
     "kirbyup": "^4.0.0",
     "kirbyuse": "^2.0.0",
-    "ohash": "^2.0.12",
     "oxfmt": "^0.80.0",
     "throttleit": "^3.0.0",
     "tinyexec": "^1.4.0",

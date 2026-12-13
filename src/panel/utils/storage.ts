@@ -1,5 +1,4 @@
 import type { Report, ReportStorageScope } from '../types'
-import { hash } from 'ohash'
 import { STORAGE_KEY_PREFIX } from '../constants'
 
 export function readStoredReport(scope: ReportStorageScope): Report | undefined {
@@ -12,5 +11,5 @@ export function writeStoredReport(scope: ReportStorageScope, report: Report) {
 }
 
 function getReportStorageKey({ path, language, field }: ReportStorageScope) {
-  return `${STORAGE_KEY_PREFIX}${hash([path, language, field])}`
+  return `${STORAGE_KEY_PREFIX}${path}:${language ?? ''}:${field}`
 }
