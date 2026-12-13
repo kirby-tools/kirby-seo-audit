@@ -71,15 +71,16 @@ async function resolveAnalysisOptions(language: string | null): Promise<Analysis
 
   // A view button's props reach the Panel unresolved, so the server resolves
   // a keyphrase or synonyms given as a non-empty string.
-  const queriedProps: ButtonOptionsResponse =
+  const [queriedProps, { config }] = await Promise.all([
     !__PLAYGROUND__ && (isNonEmptyString(props.keyphrase) || isNonEmptyString(props.synonyms))
-      ? await panel.api.get<ButtonOptionsResponse>(
+      ? panel.api.get<ButtonOptionsResponse>(
           PLUGIN_BUTTON_OPTIONS_API_ROUTE,
           { path: modelPath.value! },
           { language, silent: true },
         )
-      : props
-  const { config } = await usePluginContext()
+      : props,
+    usePluginContext(),
+  ])
 
   // The route answers `null` for a prop the blueprint doesn't set, like one
   // from `panel.viewButtons`, which the button then uses as written.
