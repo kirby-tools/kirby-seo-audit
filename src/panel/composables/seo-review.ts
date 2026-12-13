@@ -15,7 +15,12 @@ import {
   PreviewUnreachableError,
 } from '../utils/error'
 import { resolveReportLanguage } from '../utils/locale'
-import { createSeoReport, createYoastSeoReport, prepareContent } from '../utils/seo-review'
+import {
+  createSeoReport,
+  createYoastSeoReport,
+  preloadYoastSeo,
+  prepareContent,
+} from '../utils/seo-review'
 import { rateReport } from '../utils/seo-score'
 import { useLogger } from './logger'
 
@@ -30,6 +35,8 @@ export function useSeoReview() {
     contentSelector: string,
     options: AnalysisOptions,
   ): Promise<Report> {
+    preloadYoastSeo()
+
     const target: PreviewTarget = __PLAYGROUND__
       ? { url: currentContent.value.targeturl }
       : await resolvePreviewTarget(path, language, await resolveContentVersion())

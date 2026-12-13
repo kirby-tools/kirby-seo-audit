@@ -99,10 +99,11 @@ export async function createYoastSeoReport({
   language: string
   logger?: Logger
 }) {
-  const { Paper, helpers, AnalysisTranslations } = await loadPluginModule('yoastseo')
+  const { Paper, helpers, AnalysisTranslations, AnalysisWorkerWrapper } =
+    await loadPluginModule('yoastseo')
 
   const paperLocale = options.language.split('-')[0]!
-  const worker = await loadYoastSeoAnalysisWebWorker(paperLocale)
+  const worker = resolveAnalysisWorker(paperLocale, AnalysisWorkerWrapper)
 
   await worker.initialize({
     // https://github.com/pimterry/loglevel
@@ -152,32 +153,39 @@ export async function createYoastSeoReport({
   return filterYoastSeoResults(analysisResults, options, paperLocale)
 }
 
-let analysisWorker: { language: string; worker: Worker; wrapper: any } | undefined
+let analysisWorker: { worker: Worker; session?: { language: string; wrapper: any } } | undefined
 
-/**
- * Creates the analysis worker, cached per language – the worker picks its
- * researcher from the language it is handed at construction.
- */
-async function loadYoastSeoAnalysisWebWorker(language: string) {
-  if (analysisWorker?.language === language) {
-    return analysisWorker.wrapper
+export function preloadYoastSeo() {
+  // A failed load surfaces where the analysis awaits the module.
+  loadPluginModule('yoastseo').catch(() => {})
+  analysisWorker ??= { worker: createAnalysisWorker() }
+}
+
+/** The worker picks its researcher from the first language it is handed. */
+function resolveAnalysisWorker(
+  language: string,
+  AnalysisWorkerWrapper: new (worker: Worker) => any,
+) {
+  if (analysisWorker?.session && analysisWorker.session.language !== language) {
+    analysisWorker.worker.terminate()
+    analysisWorker = undefined
   }
 
-  analysisWorker?.worker.terminate()
+  analysisWorker ??= { worker: createAnalysisWorker() }
 
-  const { url: workerSrc } = resolvePluginAsset('worker.js')
-  const { AnalysisWorkerWrapper } = await loadPluginModule('yoastseo')
-
-  const worker = new Worker(workerSrc)
-  worker.postMessage({ language })
-
-  analysisWorker = {
-    language,
-    worker,
-    wrapper: new AnalysisWorkerWrapper(worker),
+  if (!analysisWorker.session) {
+    analysisWorker.worker.postMessage({ language })
+    analysisWorker.session = {
+      language,
+      wrapper: new AnalysisWorkerWrapper(analysisWorker.worker),
+    }
   }
 
-  return analysisWorker.wrapper
+  return analysisWorker.session.wrapper
+}
+
+function createAnalysisWorker() {
+  return new Worker(resolvePluginAsset('worker.js').url)
 }
 
 export async function prepareContent(html: string) {
