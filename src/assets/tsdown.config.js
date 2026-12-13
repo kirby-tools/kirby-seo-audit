@@ -20,6 +20,7 @@ export default defineConfig(
     entry,
     alias: {
       ...env.alias,
+      lodash: 'lodash-es',
       yoastseo: path.join(YOASTSEO_SRC_DIR, 'index.js'),
     },
     outDir: `${rootDir}/assets`,
