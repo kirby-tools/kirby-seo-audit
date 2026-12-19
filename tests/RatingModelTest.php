@@ -60,9 +60,9 @@ final class RatingModelTest extends ApiRouteTestCase
         $store->write($app->page('a'), self::RECORD);
         $store->write($app->page('b'), [...self::RECORD, 'seo' => 'bad', 'readability' => 'ok']);
 
-        $sorted = $app->site()->children()->sortBy('seoAuditScore', 'asc');
+        $sortedPages = $app->site()->children()->sortBy('seoAuditScore', 'asc');
 
-        $this->assertSame(['c', 'b', 'a'], $sorted->keys());
+        $this->assertSame(['c', 'b', 'a'], $sortedPages->keys());
         $this->assertSame(0, $app->page('c')->seoauditscore());
     }
 

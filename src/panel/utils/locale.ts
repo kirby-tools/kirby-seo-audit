@@ -14,13 +14,13 @@ const LANGUAGE_ALIASES: Readonly<Record<string, string>> = Object.freeze({
 export function resolveDocumentLocale(lang: string) {
   const [subtag = '', ...rest] = (lang || '').split('-')
   const language = subtag.toLowerCase()
-  const resolved = LANGUAGE_ALIASES[language] ?? language
-  const locale = LANGUAGE_TO_LOCALE_MAP[resolved]
+  const resolvedLanguage = LANGUAGE_ALIASES[language] ?? language
+  const locale = LANGUAGE_TO_LOCALE_MAP[resolvedLanguage]
 
   if (!locale) return LANGUAGE_TO_LOCALE_MAP.en
 
   if (rest.length > 0) {
-    return [resolved, ...rest].join('-')
+    return [resolvedLanguage, ...rest].join('-')
   }
 
   return locale

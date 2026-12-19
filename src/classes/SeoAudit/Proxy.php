@@ -126,17 +126,17 @@ final class Proxy
             return $url;
         }
 
-        $resolved = $urlResolver($url);
+        $resolvedUrl = $urlResolver($url);
 
         // Retargeting the URL is the resolver's whole purpose, so its result is
         // trusted. Its type is not: a misconfigured resolver would otherwise
         // surface as a type error deep inside `Remote`.
-        if (!is_string($resolved) || $resolved === '') {
+        if (!is_string($resolvedUrl) || $resolvedUrl === '') {
             throw new InvalidArgumentException(
                 'The `proxy.urlResolver` option must return a non-empty string'
             );
         }
 
-        return $resolved;
+        return $resolvedUrl;
     }
 }
